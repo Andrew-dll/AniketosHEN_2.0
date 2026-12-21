@@ -1,0 +1,15 @@
+__asm__(
+	".pushsection .rodata\n"
+	".global ds4_agent_elf_start\n"
+	".type ds4_agent_elf_start, @object\n"
+	".align 16\n"
+	"ds4_agent_elf_start:\n"
+	".incbin \"" ANIKETOSHEN_DS4_AGENT_ELF "\"\n"
+	"ds4_agent_elf_end:\n"
+	".global ds4_agent_elf_size\n"
+	".type ds4_agent_elf_size, @object\n"
+	".align 4\n"
+	"ds4_agent_elf_size:\n"
+	".int ds4_agent_elf_end - ds4_agent_elf_start\n"
+	".popsection\n"
+);

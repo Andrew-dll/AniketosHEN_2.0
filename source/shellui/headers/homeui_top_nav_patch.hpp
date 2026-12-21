@@ -1,0 +1,33 @@
+/* Copyright (C) 2025 OnionHEN / LightningMods
+
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 3, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; see the file COPYING. If not, see
+<http://www.gnu.org/licenses/>.  */
+
+#pragma once
+
+struct MonoImage;
+
+#ifndef SHELLUI_HOMEUI_TOP_NAV_PATCH
+#define SHELLUI_HOMEUI_TOP_NAV_PATCH 1
+#endif
+
+bool homeui_top_nav_patched();
+void homeui_note_top_nav_patched(bool patched);
+
+float homeui_tile_focus_radius();
+void homeui_publish_tiles(double focus_radius);
+
+void patch_homeui_top_nav(unsigned char* buffer, int* size_ptr,
+                          int buffer_capacity);
+void install_homeui_top_nav_hooks(MonoImage* react_pui);
