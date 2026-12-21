@@ -78,6 +78,10 @@ constexpr uint32_t V1320 = 0x13200000;
 constexpr uint32_t V1340 = 0x13400000;
 constexpr uint32_t V1342 = 0x13420000;
 constexpr uint32_t V1360 = 0x13600000;
+constexpr uint32_t V1400 = 0x14000000;
+constexpr uint32_t V1410 = 0x14100000;
+constexpr uint32_t V1420 = 0x14200000;
+constexpr uint32_t V1422 = 0x14220000;
 
 constexpr size_t INVALID_OFFSET = static_cast<size_t>(-1);
 
@@ -131,6 +135,9 @@ FirmwareInfo getFirmwareInfo(uint32_t version) {
 			return {0x28C5E00, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET};
 		case V1340: case V1342: case V1360:
 			return {0x28C9E80, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET};
+		// allproc from the payload SDK kernel.c 14.xx table; root vnode from the MartHen 14.00 port.
+		case V1400: case V1410: case V1420: case V1422:
+			return {0x28D9EA0, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, 0x315B510};
 		default:
 			return INVALID_FIRMWARE_INFO;
 	}
