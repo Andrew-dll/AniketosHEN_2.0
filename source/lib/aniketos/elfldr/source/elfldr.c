@@ -593,12 +593,28 @@ elfldr_rfork_entry(void *argv) {
   return -1;
 }
 
+static int
+elfldr_break_at(pid_t pid, intptr_t addr) {
+  uint8_t int3instr = 0xcc;
+  uint8_t orginstr;
+
+  if (kernel_mprotect(pid, addr, PAGE_SIZE,
+                      PROT_READ | PROT_WRITE | PROT_EXEC) ||
+      pt_copyout(pid, addr, &orginstr, sizeof(orginstr)) ||
+      pt_copyin(pid, &int3instr, addr, sizeof(int3instr)) ||
+      pt_continue(pid, SIGCONT) || waitpid(pid, 0, 0) == -1 ||
+      pt_copyin(pid, &orginstr, addr, sizeof(orginstr))) {
+    return -1;
+  }
+  return 0;
+}
+
 pid_t
 elfldr_spawn(int stdio, char *const argv[], uint8_t *elf, size_t payload_size) {
-  uint8_t int3instr = 0xcc;
+  const int fw14 = kernel_get_fw_version() >= 0x14000000;
   struct kevent evt;
+  intptr_t libkernel_entry;
   intptr_t brkpoint;
-  uint8_t orginstr;
   void *stack;
   pid_t pid;
   int kq;
@@ -643,42 +659,24 @@ elfldr_spawn(int stdio, char *const argv[], uint8_t *elf, size_t payload_size) {
   free(stack);
   close(kq);
 
-  if (pt_syscall(pid, 599, (uint64_t)0, (uint64_t)0, (uint64_t)0,
-                 (uint64_t)0, (uint64_t)0, (uint64_t)0)) {
+  if (fw14) {
+    // 14.xx: injecting syscall 599 breaks startup; run libkernel's own
+    // relocation instead and stop just past it.
+    if (!(libkernel_entry = kernel_dynlib_entry_addr(pid, 1)) ||
+        elfldr_break_at(pid, libkernel_entry + 15)) {
+      pt_detach(pid, SIGKILL);
+      return -1;
+    }
+  } else if (pt_syscall(pid, 599, (uint64_t)0, (uint64_t)0, (uint64_t)0,
+                        (uint64_t)0, (uint64_t)0, (uint64_t)0)) {
     pt_detach(pid, SIGKILL);
     return -1;
   }
   elfldr_set_heap_size(pid, -1);
 
-  if (!(brkpoint = kernel_dynlib_entry_addr(pid, 0))) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-  brkpoint += 58;
-
-  if (kernel_mprotect(pid, brkpoint, PAGE_SIZE,
-                      PROT_READ | PROT_WRITE | PROT_EXEC)) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-  if (pt_copyout(pid, brkpoint, &orginstr, sizeof(orginstr))) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-  if (pt_copyin(pid, &int3instr, brkpoint, sizeof(int3instr))) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-
-  if (pt_continue(pid, SIGCONT)) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-  if (waitpid(pid, 0, 0) == -1) {
-    pt_detach(pid, SIGKILL);
-    return -1;
-  }
-  if (pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
+  // The eboot entry's call to main moved by 5 bytes on 14.xx.
+  if (!(brkpoint = kernel_dynlib_entry_addr(pid, 0)) ||
+      elfldr_break_at(pid, brkpoint + (fw14 ? 63 : 58))) {
     pt_detach(pid, SIGKILL);
     return -1;
   }

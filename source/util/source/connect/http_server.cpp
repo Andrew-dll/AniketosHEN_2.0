@@ -38,6 +38,9 @@ constexpr size_t kSmallResponseLimit = 16 * 1024;
 constexpr int kAcceptPollMillis = 100;
 constexpr int kStopWaitAttempts = 30;
 constexpr int kStopWaitMicros = 50 * 1000;
+constexpr int kAcceptFailuresBeforeReopen = 3;
+constexpr int kAcceptRetryMicros = 100 * 1000;
+constexpr int kReopenRetryMicros = 500 * 1000;
 
 constexpr char kContinueResponse[] = "HTTP/1.1 100 Continue\r\n\r\n";
 constexpr size_t kContinueResponseSize = sizeof(kContinueResponse) - 1;
@@ -51,6 +54,7 @@ constexpr int kSendFlags = 0;
 struct Server {
   std::mutex mu;
   int listen_fd = -1;
+  int port = 0;
   bool stopping = false;
   bool accept_live = false;
   int clients[kMaxConns];
@@ -293,7 +297,7 @@ void set_socket_options(int fd) {
 #endif
 }
 
-void accept_client(int listen_fd) {
+bool accept_client(int listen_fd) {
   sockaddr_in peer{};
   socklen_t peer_length = sizeof(peer);
   int fd;
@@ -302,7 +306,7 @@ void accept_client(int listen_fd) {
     fd = accept(listen_fd, reinterpret_cast<sockaddr *>(&peer), &peer_length);
   } while (fd < 0 && errno == EINTR);
   if (fd < 0)
-    return;
+    return false;
   set_socket_options(fd);
   int slot = -1;
   {
@@ -320,7 +324,7 @@ void accept_client(int listen_fd) {
         "{\"error\":{\"code\":\"server_busy\",\"message\":\"Too many connections\"}}";
     send(fd, kBusyResponse, sizeof(kBusyResponse) - 1, kSendFlags | MSG_DONTWAIT);
     close(fd);
-    return;
+    return true;
   }
   ConnectionArgs *args = new ConnectionArgs{fd, slot, ""};
   inet_ntop(AF_INET, &peer.sin_addr, args->ip, sizeof(args->ip));
@@ -339,27 +343,73 @@ void accept_client(int listen_fd) {
     close(fd);
     delete args;
   }
+  return true;
 }
 
+int open_listener(int port, int *listen_fd) {
+  const int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0)
+    return errno;
+  const int enabled = 1;
+  setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &enabled, sizeof(enabled));
+  sockaddr_in address{};
+  address.sin_family = AF_INET;
+  address.sin_addr.s_addr = htonl(INADDR_ANY);
+  address.sin_port = htons(static_cast<uint16_t>(port));
+  if (bind(fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) != 0 ||
+      listen(fd, 16) != 0) {
+    const int error = errno;
+    close(fd);
+    return error != 0 ? error : EIO;
+  }
+  *listen_fd = fd;
+  return 0;
+}
+
+void close_listener() {
+  std::lock_guard<std::mutex> lock(server.mu);
+  if (server.listen_fd >= 0)
+    close(server.listen_fd);
+  server.listen_fd = -1;
+}
+
+// Rest Mode kills the listening socket, so a dead one is replaced here.
 void *accept_loop(void *) {
+  int failures = 0;
   for (;;) {
     int listen_fd;
     {
       std::lock_guard<std::mutex> lock(server.mu);
       if (server.stopping)
         break;
+      if (server.listen_fd < 0)
+        (void)open_listener(server.port, &server.listen_fd);
       listen_fd = server.listen_fd;
+    }
+    if (listen_fd < 0) {
+      usleep(kReopenRetryMicros);
+      continue;
     }
     pollfd descriptor{listen_fd, POLLIN, 0};
     const int ready = poll(&descriptor, 1, kAcceptPollMillis);
     if (ready < 0 && errno == EINTR)
       continue;
-    if (ready > 0 && (descriptor.revents & POLLIN))
-      accept_client(listen_fd);
+    if (ready == 0)
+      continue;
+    const bool dead =
+        ready < 0 || (descriptor.revents & (POLLERR | POLLHUP | POLLNVAL)) != 0;
+    if (!dead && accept_client(listen_fd)) {
+      failures = 0;
+      continue;
+    }
+    if (dead || ++failures >= kAcceptFailuresBeforeReopen) {
+      close_listener();
+      failures = 0;
+    }
+    usleep(kAcceptRetryMicros);
   }
+  close_listener();
   std::lock_guard<std::mutex> lock(server.mu);
-  close(server.listen_fd);
-  server.listen_fd = -1;
   server.accept_live = false;
   return nullptr;
 }
@@ -432,21 +482,10 @@ int server_start(int port) {
   std::lock_guard<std::mutex> lock(server.mu);
   if (server.accept_live)
     return EBUSY;
-  const int listen_fd = socket(AF_INET, SOCK_STREAM, 0);
-  if (listen_fd < 0)
-    return errno;
-  const int enabled = 1;
-  setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &enabled, sizeof(enabled));
-  sockaddr_in address{};
-  address.sin_family = AF_INET;
-  address.sin_addr.s_addr = htonl(INADDR_ANY);
-  address.sin_port = htons(static_cast<uint16_t>(port));
-  if (bind(listen_fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) != 0 ||
-      listen(listen_fd, 16) != 0) {
-    const int error = errno;
-    close(listen_fd);
-    return error != 0 ? error : EIO;
-  }
+  int listen_fd = -1;
+  if (const int error = open_listener(port, &listen_fd); error != 0)
+    return error;
+  server.port = port;
   server.listen_fd = listen_fd;
   server.stopping = false;
   pthread_t thread;
