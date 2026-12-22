@@ -32,7 +32,8 @@ AnimationMode s_animation_mode = AnimationMode::Static;
 uint64_t s_animation_started_ms = 0;
 uint64_t s_last_animation_frame_ms = 0;
 uint64_t s_drawn_color = kUnsetDrawnColor;
-int s_applied_particle_mode = -1;
+int s_applied_particle_mode =
+    static_cast<int>(NativeShellBackground::ParticleMode::Default);
 bool s_image_was_applied = false;
 std::string s_applied_image_path;
 int s_applied_image_transition = -1;
@@ -187,14 +188,6 @@ void Tick() {
     s_applied_force_home = force_home;
     s_force_home_initialized = true;
   }
-  if (context_due) {
-    const NativeShellBackground::ParticleMode particles =
-        wave_active ? NativeShellBackground::ParticleMode::Off
-                    : config.particles;
-    if (static_cast<int>(particles) != s_applied_particle_mode &&
-        NativeShellBackground::SetParticles(particles))
-      s_applied_particle_mode = static_cast<int>(particles);
-  }
   if (!wave_active && s_wave_was_applied) {
     NativeShellBackground::RestoreStockWave();
     s_wave_was_applied = false;
@@ -214,7 +207,11 @@ void Tick() {
   if (s_apply_requested || s_restore_requested ||
       (context_changed && custom_background_requested)) {
     if (context_changed) {
-      s_applied_particle_mode = -1;
+      s_applied_particle_mode =
+          config.particles == NativeShellBackground::ParticleMode::Default
+              ? static_cast<int>(
+                    NativeShellBackground::ParticleMode::Default)
+              : -1;
       forget_applied_image();
     }
     apply_requested_state(config, now_ms, false);
