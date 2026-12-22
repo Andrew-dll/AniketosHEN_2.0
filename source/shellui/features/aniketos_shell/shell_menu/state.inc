@@ -322,7 +322,7 @@ enum class OptionId {
   HomeTabDeleteMedia,
 };
 
-extern "C" int sceSystemServiceRequestPowerOff(void);
+extern "C" int sceSystemStateMgrTurnOff(void);
 extern "C" int sceSystemServiceRequestReboot(void);
 extern "C" int sceApplicationSystemSuspend(void);
 

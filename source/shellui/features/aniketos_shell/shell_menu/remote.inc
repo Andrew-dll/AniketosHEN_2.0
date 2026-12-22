@@ -737,7 +737,7 @@ void *remote_power_later(void *arg) {
     failed = sceSystemServiceRequestReboot() != 0;
     break;
   case RemotePowerAction::PowerOff:
-    failed = sceSystemServiceRequestPowerOff() != 0;
+    failed = sceSystemStateMgrTurnOff() != 0;
     break;
   case RemotePowerAction::RestartUi:
     failed = !IPC_Client::getInstance(false).RestartShellUI();

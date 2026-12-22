@@ -807,7 +807,7 @@ void run_power_action(const Option &option) {
   case OptionId::PowerOff:
     (void)flush_save();
     Hide();
-    if (sceSystemServiceRequestPowerOff() != 0)
+    if (sceSystemStateMgrTurnOff() != 0)
       notify("notify.vsh.power.failed");
     break;
   case OptionId::UnloadStack:
