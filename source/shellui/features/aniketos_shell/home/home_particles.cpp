@@ -2,6 +2,7 @@
 
 #include "aniketos_shell/core/host_scene.hpp"
 #include "aniketos_shell/home/particle_sim.hpp"
+#include "aniketos_shell/rn_scripts/rn_reload.hpp"
 #include "aniketos_theme/customization.hpp"
 #include "aniketos_theme/global_theme.hpp"
 #include "aniketos_ui/home_scene.hpp"
@@ -64,6 +65,7 @@ constexpr const char *kLayerName = "id_aniketos_home_particles";
 constexpr int kMinCount = 20;
 constexpr int kMaxCount = 150;
 constexpr size_t kMaxPictures = 16;
+constexpr int64_t kBuildSettleMs = 2000;
 
 struct DefaultPicture {
   const char *file;
@@ -978,6 +980,8 @@ void Tick() {
       teardown();
     return;
   }
+  if (!shellui_home_ui_stable(kBuildSettleMs))
+    return;
   MonoObject *layer = Reflect::Target(s_layer);
   if (s_frame % 30 == 0) {
     MonoObject *root = AniketosUI::HomeScene::Root();

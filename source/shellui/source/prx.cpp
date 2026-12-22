@@ -17,7 +17,6 @@ along with this program; see the file COPYING. If not, see
 #include "aniketos_shell/core/shell_features.hpp"
 #include "aniketos_shell/core/menu_host.hpp"
 #include "aniketos_shell/rn_scripts/rn_reload.hpp"
-#include "aniketos_shell/rn_scripts/script_injector.hpp"
 #include "debug_settings_route_runtime.hpp"
 #include "defs.h"
 #include "detour.h"
@@ -836,15 +835,8 @@ int main(int argc, char const *argv[]) {
 
   shellui_note_hooks_published();
   ShellFeatures::StartWorkers();
-
   shellui_request_home_reload();
-
   shellui_request_presence_reload(6000, false);
-  for (int waited = 0; waited < 5000; waited += 10) {
-    if (shellui_home_reload_applied() && ScriptInjector::HomeAlive())
-      break;
-    usleep(10 * 1000);
-  }
   hooked = true;
   (void)aniketos_ready_signal_pid(ANIKETOS_READY_TOOLBOX, pid);
   run_keep_alive();

@@ -1,7 +1,7 @@
 #include "x5guard/psn_shield.hpp"
 
+#include "aniketos_shell/rn_scripts/rn_reload.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
-#include "hooked_funcs.hpp"
 #include "x5guard/diag.hpp"
 #include "x5guard/dumper.hpp"
 #include "x5guard/guard.hpp"
@@ -66,8 +66,8 @@ void Tick() {
   done = true;
   if (!Enabled(Shield::PsnBlocker))
     return;
-  ReloadRNPSApp("NPXS40011");
-  Diag::Note(Diag::Kind::Other, "reload NPXS40011 (notification overlay)", true,
+  shellui_request_overlay_reload(0);
+  Diag::Note(Diag::Kind::Other, "request NPXS40011 reload", true,
              std::string(), "PsnShield");
 }
 

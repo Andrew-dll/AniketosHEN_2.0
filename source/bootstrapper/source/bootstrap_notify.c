@@ -3,6 +3,7 @@
 #include "bootstrap_notify.h"
 
 #include <aniketos/notify.h>
+#include <aniketos/version.h>
 
 #include <stdarg.h>
 
@@ -15,6 +16,7 @@ void bootstrap_notify(const char *text, ...) {
 
 void bootstrap_notify_welcome(void) {
   aniketos_notify_rich_toast(
-      "Welcome to AniketosHEN 2.1!", "Made by Andriushka.exe & AlexZero",
-      ANIKETOS_NOTIFY_ICON_PATH, "download", "588193128");
+      "Welcome to AniketosHEN " ANIKETOSHEN_VERSION "!",
+      "Made by Andriushka.exe & AlexZero", ANIKETOS_NOTIFY_ICON_PATH,
+      "download", "588193128");
 }

@@ -89,7 +89,6 @@ MonoClass *s_executor_class = nullptr;
 std::string s_executor_name = kExecutorNames[0];
 MonoMethod *s_eval_method = nullptr;
 std::atomic<bool> s_disabled{false};
-std::atomic<bool> s_home_alive{false};
 char s_left_out_script[64] = {};
 std::mutex s_state_mutex;
 Unconfirmed s_unconfirmed;
@@ -233,8 +232,6 @@ void console_log_hook(MonoString *message, int level, void *a, void *b) {
       s_unconfirmed = {};
       const bool control_center =
           text.find("app=control-center") != std::string::npos;
-      if (!control_center)
-        s_home_alive.store(true, std::memory_order_release);
       AppStarts &starts =
           control_center ? s_control_center_starts : s_home_starts;
       starts = {};
@@ -588,10 +585,6 @@ void NoteRequestedReload(const char *title_id) {
     s_control_center_starts.unconfirmed = false;
 }
 
-bool HomeAlive() {
-  return s_home_alive.load(std::memory_order_acquire);
-}
-
 const char *PresenceName() { return presence_name(); }
 
 std::string PresenceStateFields() {
@@ -617,7 +610,6 @@ void Install(MonoImage *react_pui) {
   }
   if (s_run_script_original)
     return;
-  s_home_alive.store(false, std::memory_order_release);
   s_unconfirmed = read_unconfirmed();
   if (if_exists(kPending)) {
     read_left_out_script();

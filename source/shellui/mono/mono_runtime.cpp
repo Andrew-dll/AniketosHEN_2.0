@@ -8,18 +8,11 @@
 #include "external_symbols.hpp"
 #include "x5guard/diag.hpp"
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
 #include <string>
-
-namespace {
-
-std::atomic<bool> g_home_reload_pending{false};
-
-}
 
 MonoImage *getDLLimage(const char *dll_file) {
   namespace Diag = X5Guard::Diag;
@@ -410,18 +403,5 @@ void ReloadRNPSApp(const char *title_id) {
     return;
   ScriptInjector::NoteRequestedReload(title_id);
   reload_app(managed);
-}
-
-void shellui_request_home_reload(void) {
-  if (g_home_reload_pending.exchange(true, std::memory_order_acq_rel))
-    return;
-}
-
-void shellui_poll_home_reload(void) {
-  if (shellui_home_reload_held(g_home_reload_pending))
-    return;
-  if (!g_home_reload_pending.exchange(false, std::memory_order_acq_rel))
-    return;
-  ReloadRNPSApp("NPXS40002");
-  shellui_mark_home_reload_applied();
+  shellui_note_app_reload();
 }
