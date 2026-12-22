@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="AniketosHEN logo" width="180">
 </p>
 
-<h1 align="center">AniketosHEN 2.1</h1>
+<h1 align="center">AniketosHEN 2.1.1</h1>
 
 <p align="center">
   A PS5 homebrew enabler with a native Toolbox, a Kabuki-style Shell Menu, deep Home and system customization, game folders, payloads, plugins, packages, cheats, overlays and a clean AniketosHEN backend.
