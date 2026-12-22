@@ -660,8 +660,6 @@ elfldr_spawn(int stdio, char *const argv[], uint8_t *elf, size_t payload_size) {
   close(kq);
 
   if (fw14) {
-    // 14.xx: injecting syscall 599 breaks startup; run libkernel's own
-    // relocation instead and stop just past it.
     if (!(libkernel_entry = kernel_dynlib_entry_addr(pid, 1)) ||
         elfldr_break_at(pid, libkernel_entry + 15)) {
       pt_detach(pid, SIGKILL);
@@ -674,7 +672,6 @@ elfldr_spawn(int stdio, char *const argv[], uint8_t *elf, size_t payload_size) {
   }
   elfldr_set_heap_size(pid, -1);
 
-  // The eboot entry's call to main moved by 5 bytes on 14.xx.
   if (!(brkpoint = kernel_dynlib_entry_addr(pid, 0)) ||
       elfldr_break_at(pid, brkpoint + (fw14 ? 63 : 58))) {
     pt_detach(pid, SIGKILL);

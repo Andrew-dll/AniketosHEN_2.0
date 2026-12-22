@@ -125,8 +125,6 @@ static bool launch_kstuff(uint32_t firmware_version, bool autoload,
     return false;
   }
 
-  // No kstuff build has console-tested offsets past 13.60; a 14.xx FPKG patch
-  // attempt panicked, so a user override is refused too.
   if (bootstrap_kstuff_too_new(firmware_version)) {
     aniketos_ready_signal(ANIKETOS_READY_KSTUFF);
     return false;

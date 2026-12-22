@@ -136,7 +136,6 @@ FirmwareInfo getFirmwareInfo(uint32_t version) {
 			return {0x28C5E00, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET};
 		case V1340: case V1342: case V1360:
 			return {0x28C9E80, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET};
-		// allproc from the payload SDK kernel.c 14.xx table; root vnode from the MartHen 14.00 port.
 		case V1400: case V1410: case V1420: case V1422: case V1423:
 			return {0x28D9EA0, INVALID_OFFSET, INVALID_OFFSET, INVALID_OFFSET, 0x315B510};
 		default:

@@ -1,8 +1,6 @@
 cmake_minimum_required (VERSION 3.20)
 
 project("AniketosHEN")
-# Newer Clang flags __COUNTER__ as a C2y extension under -Werror; older Clang
-# rejects the unknown flag, so only add it when supported.
 include(CheckCXXCompilerFlag)
 set(CMAKE_REQUIRED_FLAGS "-Werror")
 check_cxx_compiler_flag(-Wno-c2y-extensions ANIKETOS_CLANG_C2Y_EXT)

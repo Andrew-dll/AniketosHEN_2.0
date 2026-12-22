@@ -18,6 +18,7 @@ along with this program; see the file COPYING. If not, see
 #include <aniketos/settings.hpp>
 
 #include <array>
+#include <atomic>
 #include <cctype>
 #include <cerrno>
 #include <cstdio>
@@ -26,6 +27,7 @@ along with this program; see the file COPYING. If not, see
 #include <fcntl.h>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <new>
 #include <string>
 #include <sys/stat.h>
@@ -37,6 +39,8 @@ namespace aniketos {
 namespace {
 
 std::string g_last_loaded_path;
+std::atomic<unsigned> g_temp_sequence{0};
+std::mutex g_save_mutex;
 
 bool is_regular_file(const char *path) {
   struct stat st {};
@@ -697,21 +701,50 @@ bool apply_parser(IniParser *parser, Settings *out) {
 }
 
 bool write_file_contents(const char *path, const std::string &body) {
-  const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0777);
+  if (!path || path[0] == '\0') {
+    return false;
+  }
+  char temp_path[1024];
+  const unsigned sequence =
+      g_temp_sequence.fetch_add(1, std::memory_order_relaxed);
+  const int length = std::snprintf(
+      temp_path, sizeof(temp_path), "%s.tmp.%d.%u", path,
+      static_cast<int>(getpid()), sequence);
+  if (length < 0 || static_cast<size_t>(length) >= sizeof(temp_path)) {
+    return false;
+  }
+  unlink(temp_path);
+  const int fd = open(temp_path, O_WRONLY | O_CREAT | O_EXCL, 0666);
   if (fd < 0) {
     return false;
   }
   std::size_t written = 0;
+  bool ok = true;
   while (written < body.size()) {
     const ssize_t count =
         write(fd, body.data() + written, body.size() - written);
+    if (count < 0 && errno == EINTR) {
+      continue;
+    }
     if (count <= 0) {
-      close(fd);
-      return false;
+      ok = false;
+      break;
     }
     written += static_cast<std::size_t>(count);
   }
-  return close(fd) == 0;
+  if (ok && fsync(fd) != 0) {
+    ok = false;
+  }
+  if (close(fd) != 0) {
+    ok = false;
+  }
+  if (ok && rename(temp_path, path) != 0) {
+    ok = false;
+  }
+  if (!ok) {
+    unlink(temp_path);
+  }
+  return ok;
 }
 
 bool try_load_file(const char *path, Settings *out) {
@@ -954,6 +987,7 @@ bool settings_load(Settings *out) {
 }
 
 bool settings_save(const Settings &in) {
+  std::lock_guard<std::mutex> lock(g_save_mutex);
   const std::string body = settings_serialize(in);
   const bool primary_written = write_file_contents(kConfigPathPrimary, body);
   const bool shellui_written = write_file_contents(kConfigPathShellui, body);

@@ -373,7 +373,6 @@ void close_listener() {
   server.listen_fd = -1;
 }
 
-// Rest Mode kills the listening socket, so a dead one is replaced here.
 void *accept_loop(void *) {
   int failures = 0;
   for (;;) {
