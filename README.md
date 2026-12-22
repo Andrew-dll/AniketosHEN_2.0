@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="AniketosHEN logo" width="180">
 </p>
 
-<h1 align="center">AniketosHEN 2.0</h1>
+<h1 align="center">AniketosHEN 2.1</h1>
 
 <p align="center">
   A PS5 homebrew enabler with a native Toolbox, a Kabuki-style Shell Menu, deep Home and system customization, game folders, payloads, plugins, packages, cheats, overlays and a clean AniketosHEN backend.
@@ -64,9 +64,10 @@
 | Console | Firmware |
 | --- | --- |
 | PS5 | 13.60 (preferred and personally tested) |
+| PS5 | 14.00 to 14.23 (kstuff disabled; 14.23 offsets not console-tested) |
 | PS5 | Other firmware with a kernel exploit |
 
-**Preferred firmware: 13.60.** The maintainer owns a 13.60 console and tested AniketosHEN 2.0 on it.
+**Preferred firmware: 13.60.** The maintainer owns a 13.60 console and tested AniketosHEN on it.
 
 1. Run the exploit and start the external `elfldr` service on port `9021`.
 2. Send `AniketosHEN.elf` through the loader provided by your exploit host.

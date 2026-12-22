@@ -92,14 +92,22 @@ bool read_page_table_stats(int vm, int type, int *used, int *total) {
   return true;
 }
 
-double timespec_seconds(const KernelTimespec &time) {
+double clock_seconds(const KernelTimespec &time) {
   return static_cast<double>(time.tv_sec) +
          static_cast<double>(time.tv_nsec) / 1000000000.0;
 }
 
+double cpu_field_seconds(const KernelTimespec &time) {
+  if (time.tv_sec < 0 || time.tv_sec > 1000000000 || time.tv_nsec < 0 ||
+      time.tv_nsec >= 1000000)
+    return 0.0;
+  return static_cast<double>(time.tv_sec) +
+         static_cast<double>(time.tv_nsec) / 1000000.0;
+}
+
 double thread_cpu_seconds(const ProcStats &stat) {
-  return timespec_seconds(stat.user_cpu_time) +
-         timespec_seconds(stat.system_cpu_time);
+  return cpu_field_seconds(stat.user_cpu_time) +
+         cpu_field_seconds(stat.system_cpu_time);
 }
 
 void calculate_cpu_usage(const uint32_t idle_tid[kCpuCores],
@@ -110,8 +118,8 @@ void calculate_cpu_usage(const uint32_t idle_tid[kCpuCores],
       previous->thread_count <= 0)
     return;
 
-  const double elapsed = timespec_seconds(current->current_time) -
-                         timespec_seconds(previous->current_time);
+  const double elapsed = clock_seconds(current->current_time) -
+                         clock_seconds(previous->current_time);
   if (elapsed <= 0.0)
     return;
 

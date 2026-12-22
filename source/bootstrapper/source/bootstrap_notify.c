@@ -15,6 +15,6 @@ void bootstrap_notify(const char *text, ...) {
 
 void bootstrap_notify_welcome(void) {
   aniketos_notify_rich_toast(
-      "Welcome to AniketosHEN 2.0!", "Made by Andriushka.exe & AlexZero",
+      "Welcome to AniketosHEN 2.1!", "Made by Andriushka.exe & AlexZero",
       ANIKETOS_NOTIFY_ICON_PATH, "download", "588193128");
 }
