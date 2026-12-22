@@ -372,7 +372,7 @@ Runtime data lives under `/data/AniketosHEN_2.0/`; temporary sockets, ready mark
 
 ### Requirements
 
-- PS5 Payload SDK (`PS5_PAYLOAD_SDK`)
+- PS5 Payload SDK (`PS5_PAYLOAD_SDK`) with firmware 14.23 kernel offsets (`ps5-payload-dev/sdk` commit `6dfb63e` or newer; the v0.50 release predates 14.23 support)
 - CMake 3.20+, Ninja and a C++20 clang toolchain
 - Python 3 for i18n catalog generation
 - `xz` for bootstrapper compression
