@@ -1,8 +1,5 @@
 #include "x5guard/psn_shield.hpp"
 
-#include "aniketos_shell/rn_scripts/rn_reload.hpp"
-#include "aniketos_ui/monotonic_clock.hpp"
-#include "x5guard/diag.hpp"
 #include "x5guard/dumper.hpp"
 #include "x5guard/guard.hpp"
 #include "x5guard/guard_banner.hpp"
@@ -52,23 +49,6 @@ std::string ScriptConfig(const std::string &app) {
 void Tick() {
   PlayPendingAlertSound();
   Dumper::ShowPendingBanner();
-  static int64_t due_ms = 0;
-  static bool done = false;
-  if (done)
-    return;
-  const int64_t now = static_cast<int64_t>(AniketosUI::MonotonicMs());
-  if (due_ms == 0) {
-    due_ms = now + 4000;
-    return;
-  }
-  if (now < due_ms)
-    return;
-  done = true;
-  if (!Enabled(Shield::PsnBlocker))
-    return;
-  shellui_request_overlay_reload(0);
-  Diag::Note(Diag::Kind::Other, "request NPXS40011 reload", true,
-             std::string(), "PsnShield");
 }
 
 }

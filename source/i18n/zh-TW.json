@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN：VSH 設定已儲存",
     "notify.vsh.power.failed": "AniketosHEN：電源操作失敗",
     "notify.vsh.power.home_refreshed": "AniketosHEN：主畫面已重新整理",
+    "notify.vsh.service.failed": "AniketosHEN：無法變更 %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN：已套用圓角遊戲磚",
     "notify.vsh.tiles.stock": "AniketosHEN：已還原預設遊戲磚",
     "notify.kbm.capture": "請按一個按鍵、滑鼠按鈕或滾輪…",

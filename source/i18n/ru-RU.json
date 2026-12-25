@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: конфигурация VSH сохранена",
     "notify.vsh.power.failed": "AniketosHEN: действие питания не выполнено",
     "notify.vsh.power.home_refreshed": "AniketosHEN: главный экран обновлён",
+    "notify.vsh.service.failed": "AniketosHEN: не удалось изменить %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: применены скруглённые плитки игр",
     "notify.vsh.tiles.stock": "AniketosHEN: восстановлены стандартные плитки игр",
     "notify.kbm.capture": "Нажмите клавишу, кнопку мыши или колесо…",

@@ -309,10 +309,23 @@ bool apply_system_toggle(const Option &option) {
     return false;
   bool &target = toggle_target(option.id);
   const bool wanted = !target;
+  const bool disable_presence =
+      option.id == OptionId::ServiceRpc && wanted &&
+      g_settings.discord_presence_enabled;
+  if (disable_presence) {
+    g_settings.discord_presence_enabled = false;
+    settings_commit(false, true);
+  }
   std::string response;
   if (!AniketosRuntime::service_available(false, "system-toggle") ||
       !IPC_Client::getInstance(false).SetSystemToggle(key, wanted, response)) {
-    notify("notify.vsh.service.failed", option.title.c_str());
+    if (disable_presence) {
+      g_settings.discord_presence_enabled = true;
+      settings_commit(false, true);
+    }
+    const std::string detail =
+        response.empty() ? std::string() : " (" + response + ")";
+    notify("notify.vsh.service.failed", option.title.c_str(), detail.c_str());
     return true;
   }
   target = wanted;

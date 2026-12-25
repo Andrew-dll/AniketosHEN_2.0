@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: VSH configuration saved",
     "notify.vsh.power.failed": "AniketosHEN: power action failed",
     "notify.vsh.power.home_refreshed": "AniketosHEN: Home Screen refreshed",
+    "notify.vsh.service.failed": "AniketosHEN: %s could not be changed%s",
     "notify.vsh.tiles.circular": "AniketosHEN: applying rounded game tiles",
     "notify.vsh.tiles.stock": "AniketosHEN: restoring stock game tiles",
     "notify.kbm.capture": "Press a key, mouse button or wheel…",

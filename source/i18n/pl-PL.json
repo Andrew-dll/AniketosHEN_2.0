@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: zapisano konfigurację VSH",
     "notify.vsh.power.failed": "AniketosHEN: akcja zasilania nie powiodła się",
     "notify.vsh.power.home_refreshed": "AniketosHEN: odświeżono ekran główny",
+    "notify.vsh.service.failed": "AniketosHEN: nie można zmienić: %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: zastosowano zaokrąglone kafelki gier",
     "notify.vsh.tiles.stock": "AniketosHEN: przywrócono standardowe kafelki gier",
     "notify.kbm.capture": "Naciśnij klawisz, przycisk myszy lub kółko…",

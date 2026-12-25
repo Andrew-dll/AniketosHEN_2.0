@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN：VSH 配置已保存",
     "notify.vsh.power.failed": "AniketosHEN：电源操作失败",
     "notify.vsh.power.home_refreshed": "AniketosHEN：主屏幕已刷新",
+    "notify.vsh.service.failed": "AniketosHEN：无法更改 %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN：已应用圆角游戏磁贴",
     "notify.vsh.tiles.stock": "AniketosHEN：已恢复默认游戏磁贴",
     "notify.kbm.capture": "请按一个按键、鼠标按钮或滚轮…",

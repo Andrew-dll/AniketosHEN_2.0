@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN：VSH設定を保存しました",
     "notify.vsh.power.failed": "AniketosHEN：電源操作に失敗しました",
     "notify.vsh.power.home_refreshed": "AniketosHEN：ホーム画面を更新しました",
+    "notify.vsh.service.failed": "AniketosHEN: %sを変更できませんでした%s",
     "notify.vsh.tiles.circular": "AniketosHEN：ゲームタイルを角丸にしました",
     "notify.vsh.tiles.stock": "AniketosHEN：ゲームタイルを標準形状に戻しました",
     "notify.kbm.capture": "キー、マウスボタン、ホイールを押してください…",

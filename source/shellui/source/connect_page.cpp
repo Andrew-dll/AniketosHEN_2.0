@@ -904,6 +904,18 @@ OnPressResult id_discord_presence(OnPressContext &ctx) {
   const bool on = std::atol(ctx.value.c_str()) != 0;
   if (on == g_settings.discord_presence_enabled)
     return OnPressResult::EarlyReturn;
+  if (on && g_settings.services_rpcsrv) {
+    std::string response;
+    if (!IPC_Client::getInstance(false).SetSystemToggle("rpcsrv", false,
+                                                        response)) {
+      const std::string detail =
+          response.empty() ? std::string() : " (" + response + ")";
+      notify("notify.vsh.service.failed",
+             toolbox_i18n::tr("connect.discord"), detail.c_str());
+      return OnPressResult::EarlyReturn;
+    }
+    g_settings.services_rpcsrv = false;
+  }
   g_settings.discord_presence_enabled = on;
   ctx.reload_util = true;
   return OnPressResult::Handled;

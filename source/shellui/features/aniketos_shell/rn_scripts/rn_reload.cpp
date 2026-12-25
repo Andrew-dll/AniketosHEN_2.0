@@ -1,5 +1,6 @@
 #include "aniketos_shell/rn_scripts/rn_reload.hpp"
 
+#include "aniketos_shell/home/home_tabs.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "hooked_funcs.hpp"
 
@@ -56,6 +57,8 @@ bool home_reload_held() {
     s_home_reload_pending.store(false, std::memory_order_release);
     return true;
   }
+  if (started == 0 && HomeTabs::Ready())
+    return false;
   return settling(s_home_started_ms) || !reload_spacing_ok(now);
 }
 

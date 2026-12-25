@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: configuração VSH salva",
     "notify.vsh.power.failed": "AniketosHEN: falha na ação de energia",
     "notify.vsh.power.home_refreshed": "AniketosHEN: tela inicial atualizada",
+    "notify.vsh.service.failed": "AniketosHEN: não foi possível alterar %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: blocos arredondados de jogos aplicados",
     "notify.vsh.tiles.stock": "AniketosHEN: blocos padrão de jogos restaurados",
     "notify.kbm.capture": "Pressione uma tecla, botão do mouse ou a roda…",

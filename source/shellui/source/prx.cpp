@@ -836,7 +836,6 @@ int main(int argc, char const *argv[]) {
   shellui_note_hooks_published();
   ShellFeatures::StartWorkers();
   shellui_request_home_reload();
-  shellui_request_presence_reload(6000, false);
   hooked = true;
   (void)aniketos_ready_signal_pid(ANIKETOS_READY_TOOLBOX, pid);
   run_keep_alive();

@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: VSH 구성을 저장했습니다",
     "notify.vsh.power.failed": "AniketosHEN: 전원 작업에 실패했습니다",
     "notify.vsh.power.home_refreshed": "AniketosHEN: 홈 화면을 새로 고쳤습니다",
+    "notify.vsh.service.failed": "AniketosHEN: %s을(를) 변경하지 못했습니다%s",
     "notify.vsh.tiles.circular": "AniketosHEN: 둥근 게임 타일을 적용했습니다",
     "notify.vsh.tiles.stock": "AniketosHEN: 기본 게임 타일을 복원했습니다",
     "notify.kbm.capture": "키, 마우스 버튼 또는 휠을 누르세요…",

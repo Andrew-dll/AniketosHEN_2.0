@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: configurazione VSH salvata",
     "notify.vsh.power.failed": "AniketosHEN: azione di alimentazione non riuscita",
     "notify.vsh.power.home_refreshed": "AniketosHEN: schermata principale aggiornata",
+    "notify.vsh.service.failed": "AniketosHEN: impossibile modificare %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: riquadri di gioco arrotondati applicati",
     "notify.vsh.tiles.stock": "AniketosHEN: riquadri di gioco originali ripristinati",
     "notify.kbm.capture": "Premi un tasto, un pulsante del mouse o la rotella…",

@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: تم حفظ إعدادات VSH",
     "notify.vsh.power.failed": "AniketosHEN: فشل إجراء الطاقة",
     "notify.vsh.power.home_refreshed": "AniketosHEN: تم تحديث الشاشة الرئيسية",
+    "notify.vsh.service.failed": "AniketosHEN: تعذر تغيير %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: تم تطبيق مربعات الألعاب المستديرة",
     "notify.vsh.tiles.stock": "AniketosHEN: تمت استعادة مربعات الألعاب الافتراضية",
     "notify.kbm.capture": "اضغط مفتاحًا أو زر ماوس أو العجلة…",

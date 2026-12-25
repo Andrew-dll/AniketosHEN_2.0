@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: บันทึกการกำหนดค่า VSH แล้ว",
     "notify.vsh.power.failed": "AniketosHEN: การดำเนินการด้านพลังงานล้มเหลว",
     "notify.vsh.power.home_refreshed": "AniketosHEN: รีเฟรชหน้าจอหลักแล้ว",
+    "notify.vsh.service.failed": "AniketosHEN: ไม่สามารถเปลี่ยน %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN: ใช้ไทล์เกมแบบมุมโค้งแล้ว",
     "notify.vsh.tiles.stock": "AniketosHEN: กำลังคืนค่าไทล์เกมเดิม",
     "notify.kbm.capture": "กดปุ่ม ปุ่มเมาส์ หรือล้อเลื่อน…",

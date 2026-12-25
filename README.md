@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="AniketosHEN logo" width="180">
 </p>
 
-<h1 align="center">AniketosHEN 2.1.2</h1>
+<h1 align="center">AniketosHEN 2.1.3</h1>
 
 <p align="center">
   A PS5 homebrew enabler with a native Toolbox, a Kabuki-style Shell Menu, deep Home and system customization, game folders, payloads, plugins, packages, cheats, overlays and a clean AniketosHEN backend.
@@ -64,7 +64,7 @@
 | Console | Firmware |
 | --- | --- |
 | PS5 | 13.60 (preferred and personally tested) |
-| PS5 | 14.00 to 14.23 (kstuff disabled; 14.23 offsets not console-tested) |
+| PS5 | 14.00 to 14.42 (kstuff disabled; 14.23-14.42 offsets not console-tested) |
 | PS5 | Other firmware with a kernel exploit |
 
 **Preferred firmware: 13.60.** The maintainer owns a 13.60 console and tested AniketosHEN on it.
@@ -276,7 +276,7 @@ Opened with a **touchpad click** on the Home screen. It uses the Kabuki style wi
 - **Saves** page: list, upload, download, restore and delete save backups.
 - **Screenshots** and media pages with remote operations.
 - **Console** panel, system stats, live telemetry, game state and remote commands.
-- **Discord Rich Presence** integration with companion app protocol, hidden games, show options and port `8000`.
+- **Discord Rich Presence** integration with companion app protocol, hidden games, show options and port `8000`. It shares port `8000` with the Shell Menu Discord RPC Server, so the two are mutually exclusive: enabling one turns the other off.
 - **Photos** / Gallery support.
 - **Keyboard and mouse** profile editing and AutoStart.
 - **Console information** with confirmation for sensitive values.
@@ -310,7 +310,7 @@ Opened with a **touchpad click** on the Home screen. It uses the Kabuki style wi
 - **Web Server** on port `8080`.
 - **Shell Server** on port `2323`.
 - **Debug Server** on port `2159`.
-- **Discord RPC Server** on port `8000`.
+- **Discord RPC Server** on port `8000`. It shares port `8000` with Connect's Discord Rich Presence, so the two are mutually exclusive: enabling one turns the other off.
 - Service toggles in Shell Menu → Console → Services and persisted in config.
 - Embedded service binaries written to `/data/AniketosHEN_2.0/assets/`.
 - **Mount USB and External Drives** for apps and games, with sandbox mount journal, unmount cleanup and sleep handling.
@@ -372,7 +372,7 @@ Runtime data lives under `/data/AniketosHEN_2.0/`; temporary sockets, ready mark
 
 ### Requirements
 
-- PS5 Payload SDK (`PS5_PAYLOAD_SDK`) with firmware 14.23 kernel offsets (`ps5-payload-dev/sdk` commit `6dfb63e` or newer; the v0.50 release predates 14.23 support)
+- PS5 Payload SDK (`PS5_PAYLOAD_SDK`) with firmware 14.40 and 14.42 kernel offsets (`ps5-payload-dev/sdk` commit `dfcd88c` or newer; the v0.50 release predates 14.23+ support)
 - CMake 3.20+, Ninja and a C++20 clang toolchain
 - Python 3 for i18n catalog generation
 - `xz` for bootstrapper compression

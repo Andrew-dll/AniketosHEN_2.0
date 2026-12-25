@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN: VSH-Konfiguration gespeichert",
     "notify.vsh.power.failed": "AniketosHEN: Energieaktion fehlgeschlagen",
     "notify.vsh.power.home_refreshed": "AniketosHEN: Startbildschirm aktualisiert",
+    "notify.vsh.service.failed": "AniketosHEN: %s konnte nicht geändert werden%s",
     "notify.vsh.tiles.circular": "AniketosHEN: abgerundete Spielkacheln angewendet",
     "notify.vsh.tiles.stock": "AniketosHEN: Standard-Spielkacheln wiederhergestellt",
     "notify.kbm.capture": "Drücke eine Taste, Maustaste oder das Mausrad…",

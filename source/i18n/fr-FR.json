@@ -1884,6 +1884,7 @@
     "notify.vsh.config.saved": "AniketosHEN : configuration VSH enregistrée",
     "notify.vsh.power.failed": "AniketosHEN : échec de l’action d’alimentation",
     "notify.vsh.power.home_refreshed": "AniketosHEN : écran d’accueil actualisé",
+    "notify.vsh.service.failed": "AniketosHEN : impossible de modifier %s%s",
     "notify.vsh.tiles.circular": "AniketosHEN : tuiles de jeu arrondies appliquées",
     "notify.vsh.tiles.stock": "AniketosHEN : tuiles de jeu d’origine restaurées",
     "notify.kbm.capture": "Appuyez sur une touche, un bouton ou la molette de la souris…",
