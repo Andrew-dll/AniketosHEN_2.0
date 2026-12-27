@@ -51,6 +51,7 @@ struct User
 {
     std::string Username;
     int32_t account_number;
+    int32_t userId;
     uint64_t accountID;
     char AccountType[ACCOUNT_TYPE_MAX];
 };

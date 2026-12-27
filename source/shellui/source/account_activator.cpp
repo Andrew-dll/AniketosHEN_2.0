@@ -23,6 +23,7 @@ along with this program; see the file COPYING. If not, see
 
 Activator::Activator(bool skip_userservice_init) : currentUser{} {
     currentUser.account_number = -1;
+    currentUser.userId = -1;
 
     if (!skip_userservice_init &&
         sceUserServiceInitialize(nullptr) != 0)
@@ -39,6 +40,7 @@ Activator::Activator(bool skip_userservice_init) : currentUser{} {
         terminate_userservice();
         return;
     }
+    currentUser.userId = user_id;
 
     currentUser.account_number = GetRegistryFromUserId(user_id);
     if (currentUser.account_number == -1) {

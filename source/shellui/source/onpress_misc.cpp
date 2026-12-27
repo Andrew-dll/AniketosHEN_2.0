@@ -3,6 +3,7 @@
 #include <aniketos/fs.h>
 #include "onpress.hpp"
 #include "account_activator.h"
+#include "np_signin.hpp"
 #include "progress_dialog.hpp"
 #include "onion_cjson.hpp"
 
@@ -89,26 +90,39 @@ OnPressResult handle_activate_account(OnPressContext &ctx) {
     return OnPressResult::Consumed;
   }
 
+  bool activated_now = false;
   if (has_override) {
-    if (activator.currentUser.accountID == requested) {
-      notify("notify.account.already");
-      return OnPressResult::Consumed;
-    }
-    if (!activator.Activate(requested)) {
-      notify("notify.account.failed");
-      return OnPressResult::Consumed;
+    if (activator.currentUser.accountID != requested) {
+      if (!activator.Activate(requested)) {
+        notify("notify.account.failed");
+        return OnPressResult::Consumed;
+      }
+      activated_now = true;
     }
   } else {
-    if (!activator.IsNotActivated()) {
-      notify("notify.account.already");
-      return OnPressResult::Consumed;
-    }
-    if (!activator.Activate()) {
-      notify("notify.account.failed");
-      return OnPressResult::Consumed;
+    if (activator.IsNotActivated()) {
+      if (!activator.Activate()) {
+        notify("notify.account.failed");
+        return OnPressResult::Consumed;
+      }
+      activated_now = true;
     }
   }
-  notify("notify.account.activated");
+
+  const bool had_np_signin =
+      np_signin::IsPresent(activator.currentUser.userId);
+  if (!np_signin::Apply(
+          activator.currentUser.userId, activator.currentUser.Username,
+          activator.currentUser.accountID,
+          static_cast<uint32_t>(activator.currentUser.account_number))) {
+    notify("notify.account.failed");
+    return OnPressResult::Consumed;
+  }
+
+  if (activated_now || !had_np_signin)
+    notify("notify.account.activated");
+  else
+    notify("notify.account.already");
   return OnPressResult::Consumed;
 }
 
