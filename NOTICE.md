@@ -56,7 +56,12 @@ Most of the software in this repository was written before this fork, by:
   `source/shellui/features/aniketos_theme/custom_font.cpp` is ported:
   **ZhiThemes by Zhi - modified for AniketosHEN**;
 - the Uiverse.io authors **Admin12121**, **zanina-yassine** and
-  **ashif_6672**, whose switch designs the toggle styles redraw.
+  **ashif_6672**, whose switch designs the toggle styles redraw;
+- **earthonion** — np-fake-signin
+  (<https://git.etawen.dev/earthonion/np-fake-signin>), from which the
+  offline PS5 NP sign-in data and registry logic in
+  `source/shellui/source/np_signin.cpp` and the embedded templates in
+  `source/shellui/headers/np_signin_data.hpp` are adapted.
 
 Their copyright notices (`Copyright (C) … OnionHEN / LightningMods`, John
 Törnblom's and those of the other third-party authors) remain in every source
