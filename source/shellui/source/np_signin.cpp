@@ -191,10 +191,16 @@ namespace np_signin {
 bool IsPresent(int32_t user_id) {
   if (user_id <= 0)
     return false;
-  char path[256] = {};
-  snprintf(path, sizeof(path), "/system_data/priv/home/%x/np/auth.dat",
-           static_cast<unsigned>(user_id));
-  return access(path, F_OK) == 0;
+  const unsigned uid = static_cast<unsigned>(user_id);
+  char auth_path[256] = {};
+  char config_path[256] = {};
+  snprintf(auth_path, sizeof(auth_path), "/system_data/priv/home/%x/np/auth.dat",
+           uid);
+  snprintf(config_path, sizeof(config_path), "/system_data/priv/home/%x/config.dat",
+           uid);
+  struct stat st = {};
+  return access(auth_path, F_OK) == 0 && stat(config_path, &st) == 0 &&
+         st.st_size == static_cast<off_t>(kNpConfigDatSize);
 }
 
 bool Apply(int32_t user_id, const std::string& username, uint64_t account_id,
@@ -214,11 +220,15 @@ bool Apply(int32_t user_id, const std::string& username, uint64_t account_id,
   char dir[256] = {};
   char auth_path[256] = {};
   char config_path[256] = {};
+  char stale_config_path[256] = {};
   const unsigned uid = static_cast<unsigned>(user_id);
   snprintf(dir, sizeof(dir), "/system_data/priv/home/%x/np", uid);
   snprintf(auth_path, sizeof(auth_path), "%s/auth.dat", dir);
-  snprintf(config_path, sizeof(config_path), "%s/config.dat", dir);
+  snprintf(config_path, sizeof(config_path), "/system_data/priv/home/%x/config.dat",
+           uid);
+  snprintf(stale_config_path, sizeof(stale_config_path), "%s/config.dat", dir);
   (void)mkdir(dir, 0755);
+  (void)unlink(stale_config_path);
 
   if (!WriteFile(auth_path, kNpAuthDat, kNpAuthDatSize) ||
       !WriteFile(config_path, cfg, sizeof(cfg)))
