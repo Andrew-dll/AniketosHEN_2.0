@@ -916,6 +916,8 @@
     "hideapp.hidden": "ซ่อน %s แล้ว กู้คืนได้ที่ คอนโซล → แอปที่ซ่อนไว้",
     "hideapp.shown": "%s กลับมาบนหน้าจอหลักแล้ว",
     "vsh.m.hidden_apps": "แอปที่ซ่อนไว้",
+    "vsh.m.system_tiles": "ไทล์ระบบ",
+    "vsh.system_tiles.hint": "ไทล์ที่เปิดไว้จะแสดงบนหน้าโฮม",
     "vsh.hidden.enable": "กรองแอปที่ซ่อนไว้",
     "vsh.hidden.enable.sub": "ซ่อนแอปในรายการนี้จากหน้าจอหลัก ปิดเพื่อแสดงทั้งหมดอีกครั้ง",
     "vsh.hidden.show_fmt": "แสดง %s",

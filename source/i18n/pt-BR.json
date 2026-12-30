@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s oculto. Restaure-o em Console → Aplicativos ocultos.",
     "hideapp.shown": "%s está de volta à Tela inicial.",
     "vsh.m.hidden_apps": "Aplicativos ocultos",
+    "vsh.m.system_tiles": "Blocos do sistema",
+    "vsh.system_tiles.hint": "Os blocos ativados aparecem na tela inicial",
     "vsh.hidden.enable": "Filtrar aplicativos ocultos",
     "vsh.hidden.enable.sub": "Oculta da Tela inicial os aplicativos desta lista; desativado mostra todos novamente",
     "vsh.hidden.show_fmt": "Mostrar %s",

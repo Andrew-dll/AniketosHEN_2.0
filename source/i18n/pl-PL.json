@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s ukryta. Przywróć ją w Konsola → Ukryte aplikacje.",
     "hideapp.shown": "%s znów jest na ekranie głównym.",
     "vsh.m.hidden_apps": "Ukryte aplikacje",
+    "vsh.m.system_tiles": "Kafelki systemowe",
+    "vsh.system_tiles.hint": "Włączone kafelki są widoczne na ekranie głównym",
     "vsh.hidden.enable": "Filtruj ukryte aplikacje",
     "vsh.hidden.enable.sub": "Ukrywa aplikacje z tej listy na ekranie głównym; wyłączone pokazuje je wszystkie ponownie",
     "vsh.hidden.show_fmt": "Pokaż %s",

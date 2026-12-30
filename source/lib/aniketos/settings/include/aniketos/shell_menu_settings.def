@@ -186,6 +186,13 @@ ANIKETOS_SHELL_SETTING_STRING(home_tab_media_icon, "\xEF\xA1\xBF")
 
 ANIKETOS_SHELL_SETTING_BOOL(home_hide_apps, false)
 
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_ps_plus, true)
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_ps_store, false)
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_discover, true)
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_all_apps, false)
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_welcome, true)
+ANIKETOS_SHELL_SETTING_BOOL(home_tile_live_tv, true)
+
 ANIKETOS_SHELL_SETTING_BOOL(osk_glyph_key, true)
 
 ANIKETOS_SHELL_SETTING_BOOL(osk_emoji, true)

@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s hidden. Restore it in Console → Hidden apps.",
     "hideapp.shown": "%s is back on Home.",
     "vsh.m.hidden_apps": "Hidden apps",
+    "vsh.m.system_tiles": "System tiles",
+    "vsh.system_tiles.hint": "Tiles that are on are shown on Home",
     "vsh.hidden.enable": "Filter hidden apps",
     "vsh.hidden.enable.sub": "Hide the apps in this list from Home; off shows them all again",
     "vsh.hidden.show_fmt": "Show %s",

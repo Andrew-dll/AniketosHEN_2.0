@@ -59,7 +59,7 @@ const key = (r) => (r.id != null ? r.id : r.row);
 
 // Icon per page a submenu row opens (remote page names, shell_menu/remote.inc kRemotePages).
 const PAGE_ICONS = {
-  console: 'consolecog', information: 'info', hidden_apps: 'eyeoff', power: 'power', fan: 'fan', power_indicator: 'bulb', buzzer: 'volume',
+  console: 'consolecog', information: 'info', hidden_apps: 'eyeoff', system_tiles: 'eyeoff', power: 'power', fan: 'fan', power_indicator: 'bulb', buzzer: 'volume',
   controller: 'pad', controller_lightbar: 'sparkles', controller_vibration: 'vibrate', controller_leds: 'dot', controller_speaker: 'volume', controller_ds4: 'pad',
   home: 'house', home_background: 'wallpaper', home_bg_video: 'film', home_bg_image: 'image', home_bg_effects: 'wand', home_particles: 'sparkles',
   clock: 'clock', clock_time: 'clock', clock_date: 'clock', home_tabs: 'paneltop', home_tab_detail: 'tag', home_tab_icon: 'tag', tiles: 'grid', tile_shape: 'grid',

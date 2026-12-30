@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s nascosta. Ripristinala in Console → App nascoste.",
     "hideapp.shown": "%s è di nuovo sulla Home.",
     "vsh.m.hidden_apps": "App nascoste",
+    "vsh.m.system_tiles": "Riquadri di sistema",
+    "vsh.system_tiles.hint": "I riquadri attivi vengono mostrati nella schermata Home",
     "vsh.hidden.enable": "Filtra le app nascoste",
     "vsh.hidden.enable.sub": "Nasconde dalla Home le app in questo elenco; disattivato le mostra tutte di nuovo",
     "vsh.hidden.show_fmt": "Mostra %s",

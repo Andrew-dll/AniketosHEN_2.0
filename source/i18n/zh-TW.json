@@ -916,6 +916,8 @@
     "hideapp.hidden": "已隱藏 %s。可在 主機 → 已隱藏的應用程式 中恢復。",
     "hideapp.shown": "%s 已回到主畫面。",
     "vsh.m.hidden_apps": "已隱藏的應用程式",
+    "vsh.m.system_tiles": "系統動態磚",
+    "vsh.system_tiles.hint": "已開啟的動態磚會顯示在主畫面上",
     "vsh.hidden.enable": "篩選已隱藏的應用程式",
     "vsh.hidden.enable.sub": "在主畫面中隱藏此清單中的應用程式；關閉後重新顯示全部",
     "vsh.hidden.show_fmt": "顯示 %s",

@@ -12,6 +12,7 @@ constexpr RemotePageName kRemotePages[] = {
     {"disc_player", Page::DiscPlayer},
     {"information", Page::Information},
     {"hidden_apps", Page::HiddenApps},
+    {"system_tiles", Page::SystemTiles},
     {"power", Page::Power},
     {"fan", Page::Fan},
     {"power_indicator", Page::PowerIndicator},
@@ -256,6 +257,12 @@ RemoteRowFlag remote_flag(const Option &option) {
   case OptionId::ShellTilesCircular:
   case OptionId::GameIconsEnabled:
   case OptionId::HomeHideApps:
+  case OptionId::HomeTilePsPlus:
+  case OptionId::HomeTilePsStore:
+  case OptionId::HomeTileDiscover:
+  case OptionId::HomeTileAllApps:
+  case OptionId::HomeTileWelcome:
+  case OptionId::HomeTileLiveTv:
   case OptionId::ShellTilesCornerRadius:
   case OptionId::HenButtonIcon:
   case OptionId::LogoColorEnabled:

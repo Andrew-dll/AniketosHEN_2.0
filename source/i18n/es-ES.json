@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s ocultada. Restáurala en Consola → Aplicaciones ocultas.",
     "hideapp.shown": "%s vuelve a estar en Inicio.",
     "vsh.m.hidden_apps": "Aplicaciones ocultas",
+    "vsh.m.system_tiles": "Iconos del sistema",
+    "vsh.system_tiles.hint": "Los iconos activados se muestran en la pantalla de inicio",
     "vsh.hidden.enable": "Filtrar aplicaciones ocultas",
     "vsh.hidden.enable.sub": "Oculta las aplicaciones de esta lista en Inicio; desactivado las vuelve a mostrar todas",
     "vsh.hidden.show_fmt": "Mostrar %s",

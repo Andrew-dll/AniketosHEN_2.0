@@ -916,6 +916,8 @@
     "hideapp.hidden": "已隐藏 %s。可在 主机 → 已隐藏的应用 中恢复。",
     "hideapp.shown": "%s 已回到主屏幕。",
     "vsh.m.hidden_apps": "已隐藏的应用",
+    "vsh.m.system_tiles": "系统磁贴",
+    "vsh.system_tiles.hint": "已开启的磁贴会显示在主屏幕上",
     "vsh.hidden.enable": "筛选已隐藏的应用",
     "vsh.hidden.enable.sub": "在主屏幕中隐藏此列表中的应用；关闭后重新显示全部",
     "vsh.hidden.show_fmt": "显示 %s",

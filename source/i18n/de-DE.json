@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s ausgeblendet. Stelle sie unter Konsole → Ausgeblendete Apps wieder her.",
     "hideapp.shown": "%s ist wieder auf dem Home-Bildschirm.",
     "vsh.m.hidden_apps": "Ausgeblendete Apps",
+    "vsh.m.system_tiles": "Systemkacheln",
+    "vsh.system_tiles.hint": "Eingeschaltete Kacheln erscheinen auf dem Home-Bildschirm",
     "vsh.hidden.enable": "Ausgeblendete Apps filtern",
     "vsh.hidden.enable.sub": "Blendet die Apps in dieser Liste auf dem Home-Bildschirm aus; aus zeigt sie wieder alle",
     "vsh.hidden.show_fmt": "%s anzeigen",

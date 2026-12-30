@@ -916,6 +916,8 @@
     "hideapp.hidden": "%s を非表示にしました。コンソール → 非表示のアプリ で復元できます。",
     "hideapp.shown": "%s がホームに戻りました。",
     "vsh.m.hidden_apps": "非表示のアプリ",
+    "vsh.m.system_tiles": "システムタイル",
+    "vsh.system_tiles.hint": "オンのタイルがホーム画面に表示されます",
     "vsh.hidden.enable": "非表示のアプリを絞り込む",
     "vsh.hidden.enable.sub": "この一覧のアプリをホームから隠します。オフにするとすべて再表示されます",
     "vsh.hidden.show_fmt": "%s を表示",

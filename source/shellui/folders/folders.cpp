@@ -1299,6 +1299,31 @@ std::string folders_text_script() {
 }
 }
 
+std::string hidden_tiles_script() {
+  const struct {
+    const char *title_id;
+    bool shown;
+  } tiles[] = {
+      {"NPXS40037", g_settings.home_tile_ps_plus}, // PlayStation Plus
+      {"NPXS40047", g_settings.home_tile_ps_store}, // PlayStation Store
+      {"NPXS40053", g_settings.home_tile_discover}, // Discover
+      {"NPXS40056", g_settings.home_tile_all_apps}, // All Apps
+      {"NPXS40063", g_settings.home_tile_welcome}, // Welcome
+      {"NPXS40305", g_settings.home_tile_live_tv}, // Live TV on PS5
+  };
+
+  std::string titles;
+  for (const auto &tile : tiles) {
+    if (tile.shown)
+      continue;
+    if (!titles.empty())
+      titles += ", ";
+    titles += std::string(tile.title_id) + ": true";
+  }
+  return std::string(kScriptGlobal) + ".__aniketosFoldersHiddenTiles = {" +
+         titles + "};\n";
+}
+
 std::string home_folders_data(unsigned *version) {
   std::lock_guard<std::mutex> guard(folder_store_mutex);
   const std::vector<Folder> folders = load_folders();
@@ -1315,7 +1340,7 @@ std::string home_folders_data(unsigned *version) {
          ".__aniketosFoldersFoldersVersion = " +
          std::to_string(folders_data_version) + ";\n" +
          home_running_script() + title_versions_script() +
-         folders_text_script();
+         hidden_tiles_script() + folders_text_script();
 }
 
 std::string folder_instance_state(const std::string &running, bool media) {

@@ -17,6 +17,18 @@ void hidden_apps_page(std::vector<Option> &options) {
                           ""));
 }
 
+void system_tiles_page(std::vector<Option> &options) {
+  options = {
+      toggle("PlayStation Plus", OptionId::HomeTilePsPlus, g_settings.home_tile_ps_plus),
+      toggle("PlayStation Store", OptionId::HomeTilePsStore, g_settings.home_tile_ps_store),
+      toggle("Discover", OptionId::HomeTileDiscover, g_settings.home_tile_discover),
+      toggle("All Apps", OptionId::HomeTileAllApps, g_settings.home_tile_all_apps),
+      toggle("Welcome", OptionId::HomeTileWelcome, g_settings.home_tile_welcome),
+      toggle("Live TV on PS5", OptionId::HomeTileLiveTv, g_settings.home_tile_live_tv),
+      value(tr("vsh.system_tiles.hint"), ""),
+  };
+}
+
 void information_page(std::vector<Option> &options) {
   const Telemetry::Snapshot telemetry = Telemetry::GetSnapshot();
   const auto reading = [&options](const char *title, std::string text) {
@@ -122,6 +134,7 @@ void console_pages(Page page, std::vector<Option> &options) {
   case Page::ConsoleManagement:
     options = {submenu(Page::Information), submenu(Page::DateTime),
                submenu(Page::DiscPlayer), submenu(Page::HiddenApps),
+               submenu(Page::SystemTiles),
                submenu(Page::Power), submenu(Page::Fan),
                submenu(Page::Services)};
     break;
@@ -168,6 +181,9 @@ void console_pages(Page page, std::vector<Option> &options) {
     break;
   case Page::HiddenApps:
     hidden_apps_page(options);
+    break;
+  case Page::SystemTiles:
+    system_tiles_page(options);
     break;
   case Page::Information:
     information_page(options);
