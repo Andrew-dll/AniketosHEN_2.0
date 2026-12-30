@@ -315,14 +315,9 @@ bool autostart_model(ps5ui::Node &model) {
     if (marker_present(entry))
       enabled.push_back(&entry);
 
-  const bool moving = std::any_of(enabled.begin(), enabled.end(),
-                                  [](const PayloadEntry *entry) {
-                                    return entry->id == g_ui.pldc_held;
-                                  });
   if (!enabled.empty()) {
     page.label("id_pldc_autostart_hint",
-               toolbox_i18n::tr(moving ? "payload_center.reorder.moving_hint"
-                                       : "payload_center.reorder.hint"),
+               toolbox_i18n::tr("payload_center.reorder.hint"),
                ps5ui::Style::Center);
   }
   for (std::size_t i = 0; i < enabled.size(); ++i) {
@@ -331,13 +326,10 @@ bool autostart_model(ps5ui::Node &model) {
     page.button(
         "id_pldc_move_" + entry.id,
         std::to_string(i + 1) + ". " + display_name(entry),
-        entry.id == g_ui.pldc_held
-            ? std::string(toolbox_i18n::tr("payload_center.reorder.held"))
-            : kClockGlyph +
-                  (delay > 0 ? toolbox_i18n::format(
-                                   "payload_center.delay_value_fmt", delay)
-                             : std::string(toolbox_i18n::tr(
-                                   "payload_center.delay_none"))));
+        kClockGlyph +
+            (delay > 0
+                 ? toolbox_i18n::format("payload_center.delay_value_fmt", delay)
+                 : std::string(toolbox_i18n::tr("payload_center.delay_none"))));
   }
   if (enabled.empty()) {
     page.label("id_pldc_autostart_empty",
@@ -549,7 +541,6 @@ void generate_installed_xml(std::string &xml) {
 }
 
 void generate_autostart_xml(std::string &xml) {
-  g_ui.pldc_held.clear();
   publish_page(xml, autostart_model);
 }
 

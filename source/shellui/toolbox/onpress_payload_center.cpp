@@ -181,15 +181,12 @@ OnPressResult add_autostart_pick(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
-OnPressResult reorder_autostart_pick(OnPressContext &ctx) {
+OnPressResult open_autostart_pick(OnPressContext &ctx) {
   ctx.dirty = false;
   constexpr std::string_view kPrefix = "id_pldc_move_";
-  if (!g_ui.pldc_held.empty() ||
-      !aniketos::shellui::payload_center::autostart_pick_allowed())
-    return OnPressResult::Consumed;
-  g_ui.pldc_held = ctx.id.substr(kPrefix.size());
-  aniketos::shellui::payload_center::request_page_refresh(ctx.instance,
-                                                          ctx.id);
+  if (aniketos::shellui::payload_center::autostart_pick_allowed())
+    aniketos::shellui::payload_center::request_autostart_options(
+        ctx.id.substr(kPrefix.size()));
   return OnPressResult::Consumed;
 }
 
@@ -242,7 +239,7 @@ const OnPressExactEntry kExact[] = {
 
 const OnPressPrefixEntry kPrefix[] = {
     {"id_pldc_add_pick_", add_autostart_pick},
-    {"id_pldc_move_", reorder_autostart_pick},
+    {"id_pldc_move_", open_autostart_pick},
     {"id_pldc_pick_", pick_entry},
     {"id_pldc_remove_source_", remove_source_entry},
 };
@@ -257,8 +254,8 @@ const OnPressExactEntry *onpress_payload_center_exact(size_t *count) {
 namespace aniketos::shellui::payload_center {
 
 static uint32_t s_taken_buttons = 0;
-static uint64_t s_dropped_ms = 0;
-constexpr uint64_t kPickAfterDropMs = 400;
+static uint64_t s_menu_closed_ms = 0;
+constexpr uint64_t kPickAfterMenuMs = 400;
 
 static void consume_buttons(GamePadData &data, uint32_t buttons) {
   data.Buttons = GamePadButtons(data.Buttons & ~buttons);
@@ -268,7 +265,36 @@ static void consume_buttons(GamePadData &data, uint32_t buttons) {
 }
 
 bool autostart_pick_allowed() {
-  return AniketosUI::MonotonicMs() - s_dropped_ms >= kPickAfterDropMs;
+  return AniketosUI::MonotonicMs() - s_menu_closed_ms >= kPickAfterMenuMs;
+}
+
+void note_autostart_menu_closed() {
+  s_menu_closed_ms = AniketosUI::MonotonicMs();
+}
+
+bool move_autostart(const std::string &id, int delta) {
+  g_ui.payloads_list = shellui_scan_payloads();
+  std::vector<PayloadEntry *> ordered;
+  for (auto &entry : g_ui.payloads_list)
+    if (has_autostart_marker(entry))
+      ordered.push_back(&entry);
+  const auto at =
+      std::find_if(ordered.begin(), ordered.end(),
+                   [&](const PayloadEntry *entry) { return entry->id == id; });
+  if (at == ordered.end())
+    return false;
+  const auto index = at - ordered.begin();
+  const auto wanted = index + delta;
+  if (wanted < 0 || wanted >= static_cast<std::ptrdiff_t>(ordered.size()))
+    return false;
+  PayloadEntry *&target = ordered[static_cast<std::size_t>(wanted)];
+  if ((*at)->config.priority != target->config.priority) {
+    swap_priorities(**at, *target);
+  } else {
+    std::swap(*at, target);
+    save_order(ordered);
+  }
+  return true;
 }
 
 bool filter_autostart_pad(GamePadData &data) {
@@ -280,63 +306,13 @@ bool filter_autostart_pad(GamePadData &data) {
     s_taken_buttons = still;
     changed = true;
   }
-  if (!autostart_in_front()) {
-    g_ui.pldc_held.clear();
+  if (!autostart_in_front() ||
+      !(static_cast<uint32_t>(data.ButtonsDown) & Triangle) ||
+      SystemDialogs::PopupMenuOpen())
     return changed;
-  }
-  const uint32_t down = data.ButtonsDown;
-  if (g_ui.pldc_held.empty()) {
-    if (!(down & Triangle) || SystemDialogs::PopupMenuOpen())
-      return changed;
-    s_taken_buttons |= Triangle;
-    consume_buttons(data, Triangle);
-    request_autostart_options({});
-    return true;
-  }
-
-  constexpr uint32_t kMoving = Left | Up | Right | Down | Cross | Circle |
-                               Triangle | Enter | Back | TouchPad;
-  data.AnalogLeftX = data.AnalogLeftY = 0.0f;
-  data.AnalogRightX = data.AnalogRightY = 0.0f;
-  const std::string held = g_ui.pldc_held;
-  if (down & (Up | Down)) {
-    g_ui.payloads_list = shellui_scan_payloads();
-    std::vector<PayloadEntry *> ordered;
-    for (auto &entry : g_ui.payloads_list)
-      if (has_autostart_marker(entry))
-        ordered.push_back(&entry);
-    const auto at = std::find_if(
-        ordered.begin(), ordered.end(),
-        [&](const PayloadEntry *entry) { return entry->id == held; });
-    if (at == ordered.end()) {
-      g_ui.pldc_held.clear();
-    } else {
-      auto target = at;
-      if (down & Up) {
-        if (target != ordered.begin())
-          --target;
-      } else if (target + 1 != ordered.end()) {
-        ++target;
-      }
-      if (target != at) {
-        if ((*at)->config.priority != (*target)->config.priority) {
-          swap_priorities(**at, **target);
-        } else {
-          std::iter_swap(at, target);
-          save_order(ordered);
-        }
-      }
-    }
-  } else if (down & (Cross | Circle | Triangle | Enter | Back)) {
-    g_ui.pldc_held.clear();
-    s_dropped_ms = AniketosUI::MonotonicMs();
-    if (down & Triangle)
-      request_autostart_options(held);
-  }
-  if (down & kMoving)
-    request_autostart_refresh("id_pldc_move_" + held);
-  s_taken_buttons |= down & kMoving;
-  consume_buttons(data, kMoving);
+  s_taken_buttons |= Triangle;
+  consume_buttons(data, Triangle);
+  request_autostart_options({});
   return true;
 }
 

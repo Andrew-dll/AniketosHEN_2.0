@@ -637,8 +637,6 @@ void note_page_activated(MonoObject *page) {
   if (autostart)
     s_autostart_page = page;
   s_autostart_front = autostart;
-  if (!autostart)
-    g_ui.pldc_held.clear();
 }
 
 void release_autostart_page(MonoObject *page) {
@@ -646,7 +644,6 @@ void release_autostart_page(MonoObject *page) {
     return;
   s_autostart_page = nullptr;
   s_autostart_front = false;
-  g_ui.pldc_held.clear();
 }
 
 bool autostart_in_front() {

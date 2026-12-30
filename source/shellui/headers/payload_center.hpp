@@ -66,6 +66,8 @@ bool open_autostart_options(const std::string &id);
 void tick_autostart_options();
 bool filter_autostart_pad(GamePadData &data);
 bool autostart_pick_allowed();
+void note_autostart_menu_closed();
+bool move_autostart(const std::string &id, int delta);
 
 void request_post_install(std::string identity, std::string name);
 std::string post_install_identity();

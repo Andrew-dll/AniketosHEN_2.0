@@ -6,7 +6,6 @@
 #include "shellui_payloads.hpp"
 #include "toolbox_i18n.hpp"
 
-#include <aniketos/distribution.h>
 #include <aniketos/payload_config.h>
 
 #include <cstdlib>
@@ -26,7 +25,8 @@ constexpr const char *kClockGlyph = "\xEF\xA1\xB6  ";
 constexpr const char *kCheckedIcon = "cxml://ui3/iconid_done_checked";
 constexpr const char *kRemoveIcon = "cxml://ui3/iconid_delete";
 constexpr std::string_view kDelayIdPrefix = "pldc_delay:";
-constexpr const char *kRemoveId = "pldc_remove";
+// Rows of the menu, in order. Only the delay row has a submenu.
+enum Row { kRowDelay, kRowMoveUp, kRowMoveDown, kRowRemove };
 constexpr const char *kAutostartSuffix = ".auto_start";
 
 struct Menu {
@@ -46,10 +46,6 @@ const PayloadEntry *find_enabled(const std::vector<PayloadEntry> &list,
     }
   }
   return nullptr;
-}
-
-bool removable(const PayloadEntry &entry) {
-  return entry.path.rfind(ANIKETOS_DIST_DATA_ROOT "/payloads/", 0) == 0;
 }
 
 std::string delay_text(int seconds) {
@@ -77,22 +73,11 @@ std::vector<MenuEntry> rows(const PayloadEntry &entry) {
   delay_row.children.front().header =
       toolbox_i18n::tr("payload_center.options.delay_title");
 
-  const bool deletes = removable(entry);
-  MenuEntry remove_row{
-      toolbox_i18n::tr(deletes ? "payload_center.options.remove"
-                               : "payload_center.options.remove_autostart"),
-      kRemoveIcon};
-  MenuEntry confirm{
-      deletes ? toolbox_i18n::format("payload_center.options.remove_confirm_fmt",
-                                     entry.name.c_str())
-              : toolbox_i18n::tr("payload_center.options.remove_autostart"),
-      kRemoveIcon};
-  confirm.id = kRemoveId;
-  confirm.header = toolbox_i18n::tr(
-      deletes ? "payload_center.options.remove_title"
-              : "payload_center.options.remove_autostart_title");
-  remove_row.children.push_back(std::move(confirm));
-  return {std::move(delay_row), std::move(remove_row)};
+  return {std::move(delay_row),
+          {toolbox_i18n::tr("payload_center.options.move_up"), ""},
+          {toolbox_i18n::tr("payload_center.options.move_down"), ""},
+          {toolbox_i18n::tr("payload_center.options.remove_autostart"),
+           kRemoveIcon}};
 }
 
 void set_delay(const PayloadEntry &entry, int seconds) {
@@ -107,11 +92,6 @@ void set_delay(const PayloadEntry &entry, int seconds) {
 }
 
 void remove_entry(const PayloadEntry &entry) {
-  if (removable(entry)) {
-    if (!remove_installed(entry.id, entry.name))
-      notify("notify.payload_center.remove_failed");
-    return;
-  }
   if (unlink((entry.shellui_path + kAutostartSuffix).c_str()) != 0)
     notify("notify.payload_center.remove_failed");
 }
@@ -130,8 +110,10 @@ bool open_autostart_options(const std::string &id) {
   const PayloadEntry *entry = find_enabled(list, id);
   if (!entry)
     return false;
-  if (!SystemDialogs::ShowPopupMenu(rows(*entry), entry->name, nullptr,
+  std::string failure;
+  if (!SystemDialogs::ShowPopupMenu(rows(*entry), entry->name, &failure,
                                     SystemDialogs::FocusedScene(), true)) {
+    notify("%s", failure.c_str());
     return false;
   }
   s_menu = {true, SystemDialogs::PopupMenuSerial(), id};
@@ -144,20 +126,26 @@ void tick_autostart_options() {
   if (SystemDialogs::PopupMenuSerial() != s_menu.serial ||
       SystemDialogs::PopupMenuDismissed()) {
     s_menu = {};
+    note_autostart_menu_closed();
     return;
   }
-  std::string chosen;
-  if (!SystemDialogs::PollPopupSubmenu(&chosen))
+  std::string delay;
+  int row = -1;
+  if (!SystemDialogs::PollPopupSubmenu(&delay) &&
+      (!SystemDialogs::PollPopupMenu(&row) || row == kRowDelay))
     return;
   const std::string id = s_menu.id;
   close_menu();
+  note_autostart_menu_closed();
   const auto list = shellui_scan_payloads();
   const PayloadEntry *entry = find_enabled(list, id);
   if (!entry)
     return;
-  if (chosen.starts_with(kDelayIdPrefix))
-    set_delay(*entry, std::atoi(chosen.c_str() + kDelayIdPrefix.size()));
-  else if (chosen == kRemoveId)
+  if (delay.starts_with(kDelayIdPrefix))
+    set_delay(*entry, std::atoi(delay.c_str() + kDelayIdPrefix.size()));
+  else if (row == kRowMoveUp || row == kRowMoveDown)
+    (void)move_autostart(id, row == kRowMoveUp ? -1 : 1);
+  else if (row == kRowRemove)
     remove_entry(*entry);
   request_autostart_refresh("id_pldc_move_" + id);
 }
