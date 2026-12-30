@@ -957,7 +957,7 @@ std::string x5guard_dns_status(std::string& requests) {
   if (!g_settings.x5guard_dns)
     return toolbox_i18n::tr("x5guard.dns.off");
   onion_cjson::Root root(
-      read_file_to_string(ANIKETOS_DIST_DATA_ROOT "/x5guard_dns.json"));
+      read_file_to_string(ANIKETOS_DIST_USER_DATA_ROOT "/x5guard_dns.json"));
   const std::string state =
       root ? onion_cjson::string_item(root.get(), "state", "") : std::string();
   if (state == "running") {
