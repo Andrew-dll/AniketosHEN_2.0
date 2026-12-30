@@ -219,7 +219,8 @@ bool widget_should_tint(MonoObject *object) {
   const std::string text = ascii_lower(object_text(object, "TestId") + " " +
                                        object_text(object, "Name"));
   const std::string all = ascii_lower(type ? type : "") + " " + text;
-  const bool settings = inside_settings(object);
+  // Settings also shows photos, avatars and QR codes: only system art counts.
+  const bool settings = contains(pictures, "cxml://") && inside_settings(object);
   if (contains(all, "background") || contains(all, "tile") ||
       contains(all, "artwork"))
     return false;

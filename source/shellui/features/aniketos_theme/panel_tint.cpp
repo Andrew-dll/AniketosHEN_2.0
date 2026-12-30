@@ -43,6 +43,8 @@ constexpr RGB kFocusBlackFloor{0.006f, 0.004f, 0.006f};
 constexpr float kFocusThemeGain = 0.10f;
 constexpr float kFocusWashBase = 0.75f;
 constexpr float kFocusWashMax = 0.92f;
+constexpr float kLightSurfaceBrightness = 0.7f;
+constexpr float kLightSurfaceAlpha = 0.5f;
 
 template <typename Value> struct Tracked {
   uint32_t handle = 0;
@@ -228,6 +230,11 @@ UIColor tint(UIColor original, RGB theme) {
   const RGB source{std::clamp(original.r, 0.0f, 1.0f),
                    std::clamp(original.g, 0.0f, 1.0f),
                    std::clamp(original.b, 0.0f, 1.0f)};
+  // The system draws dark text and icons on solid white surfaces, so they stay
+  // white. Faint white overlays on dark panels still take the theme.
+  if (original.a >= kLightSurfaceAlpha &&
+      LightNeutral(source, kLightSurfaceBrightness))
+    return original;
   const float amount =
       std::clamp(g_settings.shell_ui_panels_strength / 100.0f, 0.0f, 1.0f);
   const RGB result = TintPreservingBrightness(source, theme, amount);

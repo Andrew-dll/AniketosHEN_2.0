@@ -30,6 +30,12 @@ bool feature_on() {
           AniketosTheme::GlobalTheme::Active());
 }
 
+// Icons the system draws dark (on white buttons) or in a colour of their own
+// (warnings) keep it. An unset colour counts as white.
+bool system_white(const UIColor &color) {
+  return color.a <= 0.01f || LightNeutral({color.r, color.g, color.b}, 0.35f);
+}
+
 UIColor current_color() {
   if (AniketosTheme::GlobalTheme::Active()) {
     const RGB rgb =
@@ -62,7 +68,8 @@ bool TokenIsIcon(const std::string &key) {
 }
 
 bool TintIconToken(float *r, float *g, float *b) {
-  if (!r || !g || !b || !feature_on())
+  if (!r || !g || !b || !feature_on() ||
+      !system_white({*r, *g, *b, 1.0f, 0}))
     return false;
   const UIColor color = current_color();
   *r = color.r;

@@ -73,6 +73,11 @@ RGB HSVToRGB(HSV color) {
   return ClampRGB(result);
 }
 
+bool LightNeutral(RGB color, float min_brightness) {
+  const HSV hsv = RGBToHSV(ClampRGB(color));
+  return hsv.v >= min_brightness && hsv.s <= 0.15f;
+}
+
 RGB TintPreservingBrightness(RGB source, RGB theme, float strength) {
   source = ClampRGB(source);
   const HSV source_hsv = RGBToHSV(source);

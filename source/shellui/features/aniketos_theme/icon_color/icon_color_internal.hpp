@@ -42,6 +42,7 @@ bool keeps_own_colours(MonoObject *object);
 bool widget_should_tint(MonoObject *object);
 
 bool feature_on();
+bool system_white(const UIColor &color);
 UIColor current_color();
 void restart_rainbow();
 
@@ -52,6 +53,8 @@ void note_system_color(MonoObject *object, MonoMethod *setter,
 bool set_color(MonoMethod *setter, MonoObject *object, UIColor color);
 bool tint_image(MonoObject *object);
 void leave_untinted(MonoObject *object);
+bool being_set(MonoObject *object);
+bool tracked(MonoObject *object);
 
 void hook_button_setters(const std::vector<SetterCandidate> &candidates);
 void hook_image_setters(const std::vector<SetterCandidate> &candidates);

@@ -57,7 +57,8 @@ void apply_button_setter(size_t index, MonoObject *object, UIColor color) {
   }
   if (object_disposed(object))
     return;
-  if (keeps_own_colours(object)) {
+  if (keeps_own_colours(object) ||
+      (!being_set(object) && !system_white(color))) {
     leave_untinted(object);
     original(object, color);
     return;
@@ -87,7 +88,8 @@ void apply_image_setter(size_t index, MonoObject *object, UIColor color) {
   }
   if (object_disposed(object))
     return;
-  const bool target = widget_should_tint(object);
+  const bool target = (being_set(object) || system_white(color)) &&
+                      widget_should_tint(object);
   if (target)
     note_system_color(object, s_images.methods[index], color);
   else

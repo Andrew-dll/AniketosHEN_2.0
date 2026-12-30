@@ -32,6 +32,8 @@ bool tint_by_property(MonoObject *object,
     UIColor original{1.0f, 1.0f, 1.0f, 1.0f, 0};
     if (!read_color(getter, object, &original))
       continue;
+    if (!tracked(object) && !system_white(original))
+      return true;
     UIColor color = current_color();
     color.a = original.a;
     color.color_space = original.color_space;
