@@ -23,6 +23,7 @@ const char *page_icon(Page page) {
   case Page::DiscPlayer: return "iconid_control_play";
   case Page::Information: return "iconid_information";
   case Page::HiddenApps: return "iconid_games_and_apps";
+  case Page::SystemTiles: return "iconid_ps5";
   case Page::Power: return "iconid_power";
   case Page::Fan: return "iconid_performance_advanced";
   case Page::PowerIndicator: return "iconid_power_options";
@@ -290,6 +291,13 @@ const char *option_icon(OptionId id) {
   case OptionId::HomeTabMoveLeft: return "iconid_av_move_position";
   case OptionId::HomeTabMoveRight: return "iconid_arrow_right";
   case OptionId::HomeHideApps: return "iconid_games_and_apps";
+  case OptionId::HomeTilePsPlus:
+  case OptionId::HomeTilePsStore:
+  case OptionId::HomeTileDiscover:
+  case OptionId::HomeTileAllApps:
+  case OptionId::HomeTileWelcome:
+  case OptionId::HomeTileLiveTv:
+    return "iconid_ps5";
   case OptionId::HiddenAppShow: return "iconid_control_play";
   case OptionId::HiddenAppsShowAll: return "iconid_done_checked";
   case OptionId::OskGlyphKey: return "iconid_option";

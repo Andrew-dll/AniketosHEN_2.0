@@ -23,7 +23,8 @@ along with this program; see the file COPYING. If not, see
   var LABEL_DIGITS = 9;
   var SPACE = "game";
   var SPACES = ["game", "media"];
-  var HIDDEN = {NPXS40047: true, NPXS40056: true};
+  // System tiles to leave out, by title ID: Shell Menu > Console > System tiles.
+  var HIDDEN = g.__aniketosFoldersHiddenTiles || {};
   var LIBRARY_TITLES = {game: "NPXS40071", media: "NPXS40139"};
   var LIBRARY_SCHEME = "pslibraryhub:";
   var LIBRARY_HUB = "pslibraryhub:main?space=";

@@ -13,6 +13,7 @@ std::string page_title(Page page) {
   case Page::DiscPlayer: return tr_or("vsh.m.disc_player", "Disc Player");
   case Page::Information: return tr("vsh.m.info");
   case Page::HiddenApps: return tr("vsh.m.hidden_apps");
+  case Page::SystemTiles: return tr("vsh.m.system_tiles");
   case Page::Power: return tr("vsh.m.power");
   case Page::Fan: return tr("vsh.m.fan");
   case Page::PowerIndicator: return tr("vsh.m.power_light");

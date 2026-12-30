@@ -149,6 +149,12 @@ void after_home_toggle(OptionId id, bool on) {
     shellui_request_home_reload();
     break;
   case OptionId::HomeHideApps:
+  case OptionId::HomeTilePsPlus:
+  case OptionId::HomeTilePsStore:
+  case OptionId::HomeTileDiscover:
+  case OptionId::HomeTileAllApps:
+  case OptionId::HomeTileWelcome:
+  case OptionId::HomeTileLiveTv:
     shellui_request_home_reload();
     break;
   case OptionId::HomeTabToggle:

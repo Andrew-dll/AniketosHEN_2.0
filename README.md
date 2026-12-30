@@ -111,6 +111,7 @@ Opened with a **touchpad click** on the Home screen. It uses the Kabuki style wi
 
 - **Console information**: name, model, masked serial, IDPS and PSID shown after confirmation, firmware, kernel, processor clocks, disc drive, swap, RAM, disk, uptime and IP.
 - **Hidden apps**: restore apps hidden with Hide App, which asks for confirmation and shows where to restore them; filter switch.
+- **System tiles**: choose which of PlayStation Plus, PlayStation Store, Discover, All Apps, Welcome and Live TV on PS5 appear on Home; PlayStation Store and All Apps are off by default.
 - **Power**: Rest Mode, reboot and power off, with confirmation popups.
 - **Fan**: manual temperature threshold, CPU/SoC temperatures and fan duty.
 - **Power light**: white, blue and orange.

@@ -34,6 +34,12 @@ bool &toggle_target(OptionId id) {
   case OptionId::GameIconsEnabled: return g_settings.game_icons_enabled;
   case OptionId::HomeTabToggle: return s_home_tab_visible;
   case OptionId::HomeHideApps: return g_settings.home_hide_apps;
+  case OptionId::HomeTilePsPlus: return g_settings.home_tile_ps_plus;
+  case OptionId::HomeTilePsStore: return g_settings.home_tile_ps_store;
+  case OptionId::HomeTileDiscover: return g_settings.home_tile_discover;
+  case OptionId::HomeTileAllApps: return g_settings.home_tile_all_apps;
+  case OptionId::HomeTileWelcome: return g_settings.home_tile_welcome;
+  case OptionId::HomeTileLiveTv: return g_settings.home_tile_live_tv;
   case OptionId::OskGlyphKey: return g_settings.osk_glyph_key;
   case OptionId::OskEmoji: return g_settings.osk_emoji;
   case OptionId::MouseControl: return g_settings.mouse_control_enabled;

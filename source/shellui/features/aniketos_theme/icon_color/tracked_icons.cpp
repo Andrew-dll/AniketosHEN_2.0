@@ -160,9 +160,15 @@ void leave_untinted(MonoObject *object) {
   Reflect::Release(handle);
 }
 
+bool being_set(MonoObject *object) { return object == s_being_set; }
+
+bool tracked(MonoObject *object) { return find_tracked(object) != nullptr; }
+
 bool tint_image(MonoObject *object) {
   UIColor original = kWhite;
   const bool known = read_color(s_image_filter.getter, object, &original);
+  if (known && !tracked(object) && !system_white(original))
+    return true;
   if (!set_color(s_image_filter.setter, object, current_color()))
     return false;
   if (known)
