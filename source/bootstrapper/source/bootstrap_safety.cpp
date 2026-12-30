@@ -18,7 +18,7 @@
 
 namespace {
 
-constexpr uint32_t kKstuffMaxFirmware = 0x13600000u;
+constexpr uint32_t kKstuffMaxFirmware = 0x14420000u;
 
 constexpr size_t kNoticeMax = 3;
 constexpr size_t kNoticeBytes = 320;

@@ -224,10 +224,14 @@ above.
 
 ## Embedded third-party binaries
 
-- **kstuff-ng** (v1.05) - <https://github.com/EchoStretch/kstuff-ng>
+- **kstuff-ng** (v1.05 and v1.06) - <https://github.com/EchoStretch/kstuff-ng>
   - License: GPL-3.0
-  - The unmodified `kstuff.elf` release binary is placed in
-    `.cache/dependencies/kstuff.elf` and embedded in the bootstrapper.
+  - The unmodified release binaries `kstuff.elf` (v1.05) and
+    `kstuff-14xx.elf` (v1.06) are in `prebuilt/` and embedded in the
+    bootstrapper.
+- **ftpsrv**, **gdbsrv**, **klogsrv**, **rpcsrv**, **shsrv** and **websrv**
+  - Built from the sources, with the patches, listed in
+    [`prebuilt/README.md`](prebuilt/README.md).
 
 ## Not affiliated
 

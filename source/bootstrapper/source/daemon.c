@@ -8,25 +8,28 @@
 #define ANIKETOSHEN_ELFLDR_ELF "../../bin/onion_elfldr.elf"
 #endif
 #ifndef ANIKETOSHEN_KSTUFF_ELF
-#define ANIKETOSHEN_KSTUFF_ELF "../../.cache/dependencies/kstuff.elf"
+#define ANIKETOSHEN_KSTUFF_ELF "../../prebuilt/kstuff.elf"
+#endif
+#ifndef ANIKETOSHEN_KSTUFF_14XX_ELF
+#define ANIKETOSHEN_KSTUFF_14XX_ELF "../../prebuilt/kstuff-14xx.elf"
 #endif
 #ifndef ANIKETOSHEN_WEBSRV_ELF
-#define ANIKETOSHEN_WEBSRV_ELF "../../.cache/dependencies/websrv.elf"
+#define ANIKETOSHEN_WEBSRV_ELF "../../prebuilt/websrv.elf"
 #endif
 #ifndef ANIKETOSHEN_SHSRV_ELF
-#define ANIKETOSHEN_SHSRV_ELF "../../.cache/dependencies/shsrv.elf"
+#define ANIKETOSHEN_SHSRV_ELF "../../prebuilt/shsrv.elf"
 #endif
 #ifndef ANIKETOSHEN_GDBSRV_ELF
-#define ANIKETOSHEN_GDBSRV_ELF "../../.cache/dependencies/gdbsrv.elf"
+#define ANIKETOSHEN_GDBSRV_ELF "../../prebuilt/gdbsrv.elf"
 #endif
 #ifndef ANIKETOSHEN_RPCSRV_ELF
-#define ANIKETOSHEN_RPCSRV_ELF "../../.cache/dependencies/rpcsrv.elf"
+#define ANIKETOSHEN_RPCSRV_ELF "../../prebuilt/rpcsrv.elf"
 #endif
 #ifndef ANIKETOSHEN_FTPSRV_ELF
-#define ANIKETOSHEN_FTPSRV_ELF "../../.cache/dependencies/ftpsrv.elf"
+#define ANIKETOSHEN_FTPSRV_ELF "../../prebuilt/ftpsrv.elf"
 #endif
 #ifndef ANIKETOSHEN_KLOGSRV_ELF
-#define ANIKETOSHEN_KLOGSRV_ELF "../../.cache/dependencies/klogsrv.elf"
+#define ANIKETOSHEN_KLOGSRV_ELF "../../prebuilt/klogsrv.elf"
 #endif
 #ifndef ANIKETOSHEN_ICON_ASSET_DIR
 #define ANIKETOSHEN_ICON_ASSET_DIR "../assets"
@@ -54,6 +57,7 @@ __asm__(
 	EMBED_ASSET(sicon, "../assets/aniketoshen_sicon.png")
 #include "icon_assets.inc"
 	EMBED_ASSET(kstuff, ANIKETOSHEN_KSTUFF_ELF)
+	EMBED_ASSET(kstuff_14xx, ANIKETOSHEN_KSTUFF_14XX_ELF)
 	EMBED_ASSET(websrv_elf, ANIKETOSHEN_WEBSRV_ELF)
 	EMBED_ASSET(shsrv_elf, ANIKETOSHEN_SHSRV_ELF)
 	EMBED_ASSET(gdbsrv_elf, ANIKETOSHEN_GDBSRV_ELF)

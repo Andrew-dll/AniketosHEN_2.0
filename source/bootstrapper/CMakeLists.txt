@@ -134,7 +134,7 @@ else()
 	set(_aniketos_elfldr_elf "${PROJECT_ROOT}/bin/onion_elfldr.elf")
 endif()
 if(NOT DEFINED ANIKETOSHEN_SERVICE_ELF_DIR)
-	set(ANIKETOSHEN_SERVICE_ELF_DIR "${PROJECT_ROOT}/../.cache/dependencies")
+	set(ANIKETOSHEN_SERVICE_ELF_DIR "${PROJECT_ROOT}/../prebuilt")
 endif()
 set(_service_websrv_elf "${ANIKETOSHEN_SERVICE_ELF_DIR}/websrv.elf")
 set(_service_shsrv_elf "${ANIKETOSHEN_SERVICE_ELF_DIR}/shsrv.elf")
@@ -145,13 +145,14 @@ set(_service_klogsrv_elf "${ANIKETOSHEN_SERVICE_ELF_DIR}/klogsrv.elf")
 set_source_files_properties(
 	${D_SRC}/daemon.c
 	PROPERTIES OBJECT_DEPENDS
-		"${_aniketos_daemon_elf};${_aniketos_util_elf};${_aniketos_elfldr_elf};${ANIKETOSHEN_KSTUFF_ELF};${_service_websrv_elf};${_service_shsrv_elf};${_service_gdbsrv_elf};${_service_rpcsrv_elf};${_service_ftpsrv_elf};${_service_klogsrv_elf};${D_CWD}/assets/aniketoshen_sicon.png;${_generated_icon_files}"
+		"${_aniketos_daemon_elf};${_aniketos_util_elf};${_aniketos_elfldr_elf};${ANIKETOSHEN_KSTUFF_ELF};${ANIKETOSHEN_KSTUFF_14XX_ELF};${_service_websrv_elf};${_service_shsrv_elf};${_service_gdbsrv_elf};${_service_rpcsrv_elf};${_service_ftpsrv_elf};${_service_klogsrv_elf};${D_CWD}/assets/aniketoshen_sicon.png;${_generated_icon_files}"
 )
 target_compile_definitions(${PROJECT_NAME} PRIVATE
 	ANIKETOSHEN_DAEMON_ELF="${_aniketos_daemon_elf}"
 	ANIKETOSHEN_UTIL_ELF="${_aniketos_util_elf}"
 	ANIKETOSHEN_ELFLDR_ELF="${_aniketos_elfldr_elf}"
 	ANIKETOSHEN_KSTUFF_ELF="${ANIKETOSHEN_KSTUFF_ELF}"
+	ANIKETOSHEN_KSTUFF_14XX_ELF="${ANIKETOSHEN_KSTUFF_14XX_ELF}"
 	ANIKETOSHEN_WEBSRV_ELF="${_service_websrv_elf}"
 	ANIKETOSHEN_SHSRV_ELF="${_service_shsrv_elf}"
 	ANIKETOSHEN_GDBSRV_ELF="${_service_gdbsrv_elf}"

@@ -49,7 +49,7 @@ Last reviewed: 2026-12-21.
 | zstd 1.5.6 | `util.elf`: libcurl content decoding | BSD-3-Clause (dual BSD/GPL-2.0; used under BSD) | Copyright (c) Meta Platforms, Inc. and affiliates | <https://github.com/facebook/zstd> | [third_party/licenses/zstd-BSD-3-Clause.txt](third_party/licenses/zstd-BSD-3-Clause.txt) |
 | zlib 1.3.2 | `util.elf`: libcurl content decoding | Zlib | (C) 1995-2026 Jean-loup Gailly and Mark Adler | <https://zlib.net/> | [third_party/licenses/zlib-LICENSE.txt](third_party/licenses/zlib-LICENSE.txt) |
 | Mozilla CA certificate bundle (`ca-bundle.crt`, data of 2026-08-23) | `util.elf`: embedded trust store for HTTPS | MPL-2.0 | Mozilla Foundation and contributors; extracted by curl's `mk-ca-bundle.pl` | <https://curl.se/docs/caextract.html>, source: Mozilla NSS `certdata.txt` | [third_party/licenses/MPL-2.0.txt](third_party/licenses/MPL-2.0.txt) |
-| kstuff-ng v1.05 (`kstuff.elf`) | fSELF/fPKG support, embedded unmodified release binary | GPL-3.0 (its bundled components keep their own licenses) | EchoStretch, sleirsgoevy and contributors | <https://github.com/EchoStretch/kstuff-ng> (tag `v1.05`) | [LICENSE](LICENSE) |
+| kstuff-ng v1.05 (`kstuff.elf`) and v1.06 (`kstuff-14xx.elf`) | fSELF/fPKG support, embedded unmodified release binaries | GPL-3.0 (its bundled components keep their own licenses) | EchoStretch, sleirsgoevy and contributors | <https://github.com/EchoStretch/kstuff-ng> (tags `v1.05`, `v1.06`) | [LICENSE](LICENSE) |
 | nanoDNS 0.4 (ported source) | `source/util/source/x5guard_dns.cpp`, `x5guard_dns_service.cpp`, `source/util/include/x5guard_dns*.hpp`: x5Guard's built-in DNS, rewritten in C++ from `main.c` (rules file format, mask matching, answers, server loop) | GPL-3.0 | (c) Drakmor | <https://github.com/drakmor/nanoDNS> (commit `fc48a51`) | [LICENSE](LICENSE) |
 | PoorDS4 0.2.0 (ported source) | `source/include/aniketos/ds4_bridge.hpp`, `source/agents/ds4_agent/source/main.cpp`, `source/daemon/services/ds4_service.cpp`, `source/shellui/features/aniketos_shell/controller/ds4_source.cpp`: DualShock 4 in PS5 games, rewritten in C++ from `payload/wireless_ds4.c`, `game_pad_bridge_main.c` and `source_device_discovery.h` (which pad calls are answered and how, controller identity, sample rules, drop-out grace) | GPL-3.0-or-later | ItsBlurf (its files carry an SPDX notice and name no copyright holder); developed from Ghostcontrol by StonedModder | <https://github.com/ItsBlurf/PoorDS4> (commit `aa568a5`), <https://github.com/StonedModder/Ghostcontrol-PS5-USB-Controller-Patcher> | [LICENSE](LICENSE) |
 | HearBridge-PS5 1.4.0 (ported source) | `source/lib/bt_audio/engine`, `bt`, `a2dp`: the Bluetooth headphones engine in `util.elf` (USB HCI transport, L2CAP/SDP/AVDTP/AVRCP/HFP, SBC encoder, libSceAvcap2 capture), run by `source/lib/bt_audio/glue/service.cpp`; the Realtek ROM uploader follows Linux's `btrtl` driver; no firmware blob is included | GPL-3.0-or-later | Copyright © 2026 X-F1REBALL-X; contributions by ZiZc3 and jamesst20 | <https://github.com/X-F1REBALL-X/HearBridge-PS5> (commit `215abfc`) | [LICENSE](LICENSE) |
@@ -76,8 +76,11 @@ release ELF; see [NOTICE.md](NOTICE.md#payload-center-catalog).
 
 ### Source for embedded GPL binaries
 
-`kstuff.elf` is GPL-3.0 object code conveyed inside the release ELF. GPLv3
+`kstuff.elf` and `kstuff-14xx.elf` are GPL-3.0 object code conveyed inside the
+release ELF. GPLv3
 section 6(d) allows pointing to the source on another server only while that
-source stays available; its corresponding source is kstuff-ng tag `v1.05`.
+source stays available; their corresponding source is kstuff-ng tags
+`v1.05` and `v1.06`. The service ELFs and their sources are listed in
+[`prebuilt/README.md`](prebuilt/README.md).
 Attaching that source archive to each release (or mirroring it) keeps that
 obligation met if upstream removes it.

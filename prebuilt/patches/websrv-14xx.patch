@@ -1,0 +1,550 @@
+diff --git a/src/main.c b/src/main.c
+index d86009f..517a1aa 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -41,7 +41,8 @@ main(int argc, char** argv) {
+   while(1) {
+     mdns_discovery_start();
+     websrv_listen(port);
+-    sleep(3);
++    puts("not serving; trying again in a second");
++    sleep(1);
+   }
+ 
+   return 0;
+diff --git a/src/ps5/elfldr.c b/src/ps5/elfldr.c
+index 0bc41dc..ca777f7 100644
+--- a/src/ps5/elfldr.c
++++ b/src/ps5/elfldr.c
+@@ -653,6 +653,21 @@ elfldr_rfork_entry(void* ctx) {
+   return -1;
+ }
+ 
++/* 14.xx breaks when syscall 599 is injected; let libkernel make the call and
++   stop just after it (same offsets as ps5-payload-dev/elfldr). */
++static int
++elfldr_relocate(pid_t pid) {
++  intptr_t entry;
++
++  if(kernel_get_fw_version() < 0x14000000) {
++    return pt_syscall(pid, 599) ? -1 : 0;
++  }
++  if(!(entry=kernel_dynlib_entry_addr(pid, 1))) {
++    return -1;
++  }
++  return pt_breakat(pid, entry + 15);
++}
++
+ 
+ /**
+  * Execute an ELF inside a new process.
+@@ -660,10 +675,8 @@ elfldr_rfork_entry(void* ctx) {
+ pid_t
+ elfldr_spawn(const char* cwd, int stdio, uint8_t* elf, char** argv,
+              char** envp) {
+-  uint8_t int3instr = 0xcc;
+   struct kevent evt;
+   intptr_t brkpoint;
+-  uint8_t orginstr;
+   void *stack;
+   pid_t pid;
+   int kq;
+@@ -710,7 +723,7 @@ elfldr_spawn(const char* cwd, int stdio, uint8_t* elf, char** argv,
+   // The proc is now in the STOP state, with the instruction pointer pointing
+   // at the libkernel entry. Let the kernel assign process parameters accessed
+   // via sceKernelGetProcParam()
+-  if(pt_syscall(pid, 599)) {
++  if(elfldr_relocate(pid)) {
+     puts("sys_dynlib_process_needed_and_relocate failed");
+     pt_detach(pid, SIGKILL);
+     return -1;
+@@ -725,38 +738,10 @@ elfldr_spawn(const char* cwd, int stdio, uint8_t* elf, char** argv,
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
+-  brkpoint += 58;// offset to invocation of main()
++  brkpoint += kernel_get_fw_version() < 0x14000000 ? 58 : 63; // call to main()
+ 
+-  if(kernel_mprotect(pid, brkpoint, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC)) {
+-    puts("kernel_mprotect failed");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-
+-  if(pt_copyout(pid, brkpoint, &orginstr, sizeof(orginstr))) {
+-    perror("pt_copyout");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(pt_copyin(pid, &int3instr, brkpoint, sizeof(int3instr))) {
+-    perror("pt_copyin");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-
+-  // Continue execution until we hit the breakpoint, then remove it.
+-  if(pt_continue(pid, SIGCONT)) {
+-    perror("pt_continue");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(waitpid(pid, 0, 0) == -1) {
+-    perror("waitpid");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
+-    perror("pt_copyin");
++  // Continue execution until main() is about to be invoked.
++  if(pt_breakat(pid, brkpoint)) {
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
+diff --git a/src/ps5/hbldr.c b/src/ps5/hbldr.c
+index 2c15ba9..65a4ad5 100644
+--- a/src/ps5/hbldr.c
++++ b/src/ps5/hbldr.c
+@@ -14,6 +14,7 @@ You should have received a copy of the GNU General Public License
+ along with this program; see the file COPYING. If not, see
+ <http://www.gnu.org/licenses/>.  */
+ 
++#include <errno.h>
+ #include <fcntl.h>
+ #include <pthread.h>
+ #include <signal.h>
+@@ -37,6 +38,7 @@ along with this program; see the file COPYING. If not, see
+ #include "fs.h"
+ #include "elfldr.h"
+ #include "hbldr.h"
++#include "notify.h"
+ #include "pt.h"
+ #include "sys.h"
+ #include "websrv.h"
+@@ -327,56 +329,174 @@ bigapp_set_argv0(pid_t pid, const char* argv0) {
+ 
+ 
+ /**
+- *
++ * 14.xx refuses sys_dynlib_process_needed_and_relocate when it is injected.
++ * Let libkernel make the call, and stop just after it (the same offset as
++ * ps5-payload-dev/elfldr).
+  **/
+-static pid_t
+-bigapp_replace(pid_t pid, uint8_t* elf, const char* progname, int stdio,
+-	       const char* cwd, char** envp) {
+-  uint8_t int3instr = 0xcc;
+-  intptr_t brkpoint;
+-  uint8_t orginstr;
++static int
++bigapp_relocate(pid_t pid) {
++  uint8_t code[16] = {0};
++  intptr_t entry;
+ 
+-  // Let the kernel assign process parameters accessed via sceKernelGetProcParam()
+-  if(pt_syscall(pid, 599)) {
+-    puts("sys_dynlib_process_needed_and_relocate failed");
+-    //return -1;
++  if(kernel_get_fw_version() < 0x14000000) {
++    if(pt_syscall(pid, 599)) {
++      puts("sys_dynlib_process_needed_and_relocate failed");
++    }
++    return 0;
+   }
+ 
+-  // Allow libc to allocate arbitrary amount of memory.
+-  elfldr_set_heap_size(pid, -1);
+-
+-  if(!(brkpoint=kernel_dynlib_entry_addr(pid, 0))) {
+-    puts("kernel_dynlib_entry_addr failed");
++  if(!(entry=kernel_dynlib_entry_addr(pid, 1)) &&
++     !(entry=kernel_dynlib_entry_addr(pid, 0x2001))) {
++    notify("hbldr: libkernel entry not found");
+     return -1;
+   }
+-  brkpoint += 58;// offset to invocation of main()
+-
+-  if(kernel_mprotect(pid, brkpoint, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC)) {
+-    puts("kernel_mprotect failed");
+-    pt_detach(pid, SIGKILL);
++  if(kernel_mprotect(pid, entry, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC) ||
++     pt_copyout(pid, entry, code, sizeof(code))) {
++    notify("hbldr: libkernel entry not readable");
+     return -1;
+   }
++  // Expect a call that returns to entry + 15. Report anything else, and try
++  // the offset anyway: it is the one elfldr uses.
++  if(code[10] != 0xe8) {
++    notify("hbldr: unknown libkernel entry\n"
++	   "%02x %02x %02x %02x %02x %02x %02x %02x "
++	   "%02x %02x %02x %02x %02x %02x %02x %02x",
++	   code[0], code[1], code[2], code[3], code[4], code[5], code[6],
++	   code[7], code[8], code[9], code[10], code[11], code[12], code[13],
++	   code[14], code[15]);
++  }
++
++  return pt_breakat(pid, entry + 15);
++}
++
+ 
+-  if(pt_copyout(pid, brkpoint, &orginstr, sizeof(orginstr))) {
+-    perror("pt_copyout");
++/**
++ * Get the offset from the eboot entry to its call to main(): 58, or 63 when
++ * the eboot is built for 14.xx. FAKE00000 may hold a copy made on an older
++ * firmware, so look at the code rather than at the firmware version.
++ **/
++static int
++bigapp_main_offset(pid_t pid, intptr_t entry) {
++  uint8_t code[8] = {0};
++
++  if(kernel_get_fw_version() < 0x14000000) {
++    return 58;
++  }
++  if(kernel_mprotect(pid, entry, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC) ||
++     pt_copyout(pid, entry + 58, code, sizeof(code))) {
++    notify("hbldr: eboot entry not readable");
+     return -1;
+   }
+-  if(pt_copyin(pid, &int3instr, brkpoint, sizeof(int3instr))) {
+-    perror("pt_copyin");
++  if(code[5] == 0xe8) {
++    return 63;
++  }
++  if(code[0] == 0xe8) {
++    return 58;
++  }
++  notify("hbldr: call to main() not found\n"
++	 "%02x %02x %02x %02x %02x %02x %02x %02x",
++	 code[0], code[1], code[2], code[3], code[4], code[5], code[6],
++	 code[7]);
++  return 63;
++}
++
++
++/**
++ * Check if the process is refused relative paths, which bigapps are (EINVAL)
++ * while they have a budget. Any other outcome is not about the path's form.
++ **/
++static int
++bigapp_relative_refused(pid_t pid, intptr_t dot) {
++  int fd = (int)pt_syscall(pid, SYS_open, dot, O_RDONLY, 0);
++
++  if(fd >= 0) {
++    pt_close(pid, fd);
++    return 0;
++  }
++
++  return pt_errno(pid) == EINVAL;
++}
++
++
++/**
++ * Invoke sys_budget_set(0). This allows bigapp homebrew to operate on relative
++ * paths using open, mkdir, etc. TODO: On older firmwares, this causes a kernel
++ * panic when the bigapp is restarted. Figure out what firmwares this issue
++ * affect, and how to address it.
++ *
++ * On 14.10 the plain call was seen to leave relative paths refused, so check
++ * the outcome, and make the call again with a system authid if need be.
++ **/
++static void
++bigapp_allow_relative_paths(pid_t pid) {
++  int err_plain = 0;
++  int err_system = 0;
++  uint64_t authid;
++  intptr_t dot;
++
++  if(kernel_get_fw_version() <= 0x10000000) {
++    return;
++  }
++
++  if(pt_syscall(pid, 0x23b, 0) < 0) {
++    err_plain = pt_errno(pid);
++  }
++
++  if((dot=pt_mmap(pid, 0, PAGE_SIZE, PROT_WRITE | PROT_READ,
++		  MAP_ANONYMOUS | MAP_PRIVATE, -1, 0)) == -1) {
++    pt_perror(pid, "pt_mmap");
++    return;
++  }
++
++  if(!pt_copyin(pid, ".", dot, 2) && bigapp_relative_refused(pid, dot)) {
++    if((authid=kernel_get_ucred_authid(pid)) &&
++       !kernel_set_ucred_authid(pid, 0x4800000000010003l)) {
++      if(pt_syscall(pid, 0x23b, 0) < 0) {
++	err_system = pt_errno(pid);
++      }
++      if(kernel_set_ucred_authid(pid, authid)) {
++	puts("kernel_set_ucred_authid failed");
++      }
++    }
++    if(bigapp_relative_refused(pid, dot)) {
++      // not a notification: on 14.10 opening "." here is refused, yet relative
++      // files open fine once the ELF is running
++      printf("hbldr: \".\" is refused (budget: error %d, as system: error %d)\n",
++	     err_plain, err_system);
++    }
++  }
++
++  pt_munmap(pid, dot, PAGE_SIZE);
++}
++
++
++/**
++ *
++ **/
++static pid_t
++bigapp_replace(pid_t pid, uint8_t* elf, const char* progname, int stdio,
++	       const char* cwd, char** envp) {
++  intptr_t entry;
++  int offset;
++
++  // Let the kernel assign process parameters accessed via sceKernelGetProcParam()
++  if(bigapp_relocate(pid)) {
+     return -1;
+   }
+ 
+-  // Continue execution until we hit the breakpoint, then remove it.
+-  if(pt_continue(pid, SIGCONT)) {
+-    perror("pt_continue");
++  // Allow libc to allocate arbitrary amount of memory.
++  elfldr_set_heap_size(pid, -1);
++
++  if(!(entry=kernel_dynlib_entry_addr(pid, 0))) {
++    puts("kernel_dynlib_entry_addr failed");
+     return -1;
+   }
+-  if(waitpid(pid, 0, 0) == -1) {
+-    perror("waitpid");
++  if((offset=bigapp_main_offset(pid, entry)) < 0) {
+     return -1;
+   }
+-  if(pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
+-    perror("pt_copyin");
++
++  // Continue execution until main() is about to be invoked.
++  if(pt_breakat(pid, entry + offset)) {
+     return -1;
+   }
+ 
+@@ -387,13 +507,7 @@ bigapp_replace(pid_t pid, uint8_t* elf, const char* progname, int stdio,
+   elfldr_set_cwd(pid, cwd);
+   elfldr_set_stdio(pid, stdio);
+ 
+-  // invoke sys_set_butget(0). This allows bigapp homebrew to operate on
+-  // relative paths using open, mkdir, etc. TODO: On older firmwares, this
+-  // causes a kernel panic when the bigapp is restarted. Figure out what
+-  // firmwares this issue affect, and how to address it.
+-  if(kernel_get_fw_version() > 0x10000000) {
+-    pt_syscall(pid, 0x23b, 0);
+-  }
++  bigapp_allow_relative_paths(pid);
+ 
+   // Execute the ELF
+   if(elfldr_exec(pid, elf)) {
+diff --git a/src/ps5/pt.c b/src/ps5/pt.c
+index 62f5100..fe431aa 100644
+--- a/src/ps5/pt.c
++++ b/src/ps5/pt.c
+@@ -16,6 +16,7 @@ along with this program; see the file COPYING. If not, see
+ 
+ #include <errno.h>
+ #include <stdarg.h>
++#include <signal.h>
+ #include <string.h>
+ #include <stdio.h>
+ #include <unistd.h>
+@@ -28,6 +29,7 @@ along with this program; see the file COPYING. If not, see
+ 
+ #include <ps5/kernel.h>
+ 
++#include "notify.h"
+ #include "pt.h"
+ 
+ 
+@@ -479,6 +481,75 @@ pt_perror(pid_t pid, const char *s) {
+ }
+ 
+ 
++int
++pt_errno(pid_t pid) {
++  intptr_t faddr = pt_resolve(pid, "9BcDykPmo1I");
++
++  return pt_getint(pid, pt_call(pid, faddr));
++}
++
++
++/**
++ * Run a stopped process until addr, then restore the original instruction.
++ **/
++int
++pt_breakat(pid_t pid, intptr_t addr) {
++  uint8_t int3instr = 0xcc;
++  uint8_t orginstr;
++  struct reg regs;
++  int status = 0;
++
++  if(kernel_mprotect(pid, addr, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC)) {
++    puts("kernel_mprotect failed");
++    return -1;
++  }
++  if(pt_copyout(pid, addr, &orginstr, sizeof(orginstr))) {
++    perror("pt_copyout");
++    return -1;
++  }
++  if(pt_copyin(pid, &int3instr, addr, sizeof(int3instr))) {
++    perror("pt_copyin");
++    return -1;
++  }
++  if(pt_continue(pid, SIGCONT)) {
++    perror("pt_continue");
++    return -1;
++  }
++  if(waitpid(pid, &status, 0) == -1) {
++    perror("waitpid");
++    return -1;
++  }
++  if(!WIFSTOPPED(status) || WSTOPSIG(status) != SIGTRAP) {
++    notify("websrv: the new process stopped with status 0x%x", status);
++    return -1;
++  }
++  if(pt_copyin(pid, &orginstr, addr, sizeof(orginstr))) {
++    perror("pt_copyin");
++    return -1;
++  }
++
++  // int3 leaves the instruction pointer behind it; run the original from its
++  // first byte.
++  if(pt_getregs(pid, &regs)) {
++    perror("pt_getregs");
++    return -1;
++  }
++  if(regs.r_rip == addr + 1) {
++    regs.r_rip = addr;
++    if(pt_setregs(pid, &regs)) {
++      perror("pt_setregs");
++      return -1;
++    }
++  } else if(regs.r_rip != addr) {
++    notify("websrv: the new process stopped at 0x%lx, not 0x%lx",
++	   (unsigned long)regs.r_rip, (unsigned long)addr);
++    return -1;
++  }
++
++  return 0;
++}
++
++
+ intptr_t
+ pt_sceKernelGetProcParam(pid_t pid) {
+   intptr_t faddr = pt_resolve(pid, "959qrazPIrg");
+diff --git a/src/ps5/pt.h b/src/ps5/pt.h
+index 1382d2e..1cc6583 100644
+--- a/src/ps5/pt.h
++++ b/src/ps5/pt.h
+@@ -47,6 +47,8 @@ short pt_getshort(pid_t pid, intptr_t addr);
+ int   pt_getint(pid_t pid, intptr_t addr);
+ long  pt_getlong(pid_t pid, intptr_t addr);
+ 
++int pt_errno(pid_t pid);
++int pt_breakat(pid_t pid, intptr_t addr);
+ long pt_syscall(pid_t pid, int sysno, ...);
+ intptr_t pt_resolve(pid_t pid, const char* nid);
+ 
+diff --git a/src/ps5/sys.c b/src/ps5/sys.c
+index b1af7c5..5097eb9 100644
+--- a/src/ps5/sys.c
++++ b/src/ps5/sys.c
+@@ -28,6 +28,7 @@ along with this program; see the file COPYING. If not, see
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
++#include <time.h>
+ #include <unistd.h>
+ 
+ #include <sys/stat.h>
+@@ -515,7 +516,7 @@ install_launcher(void) {
+   if(!stat("/user/appmeta/FAKE00000/param.json", &st)) {
+     return 0;
+   }
+-  if(!stat("/user/app/FAKE00000/param.json", &st)) {
++  if(!stat("/user/app/FAKE00000/sce_sys/param.json", &st)) {
+     return 0;
+   }
+ 
+@@ -535,12 +536,34 @@ install_launcher(void) {
+     return -1;
+   }
+ 
+-  return install_app("FAKE00000", "/user/app/");
++  if(install_app("FAKE00000", "/user/app/")) {
++    // try again at the next start
++    unlink("/user/app/FAKE00000/sce_sys/param.json");
++    return -1;
++  }
++
++  return 0;
++}
++
++
++/**
++ * Milliseconds of a clock that only moves forward.
++ **/
++static long
++sys_now_ms(void) {
++  struct timespec ts = {0};
++
++  clock_gettime(CLOCK_MONOTONIC, &ts);
++
++  return ts.tv_sec*1000 + ts.tv_nsec/1000000;
+ }
+ 
+ 
+ __attribute__((constructor)) static void
+ sys_init(void) {
++  long t_start = sys_now_ms();
++  long t_user, t_kill, t_inst, t_tile;
++  char prefix[160];
+   pid_t pid;
+   int err;
+ 
+@@ -557,6 +580,8 @@ sys_init(void) {
+     exit(err);
+   }
+ 
++  t_user = sys_now_ms();
++
+   syscall(SYS_thr_set_name, -1, "websrv.elf");
+ 
+   while((pid=sys_find_pid("websrv.elf")) > 0) {
+@@ -564,16 +589,27 @@ sys_init(void) {
+       perror("kill");
+       exit(err);
+     }
+-    sleep(1);
++    // wait for it to be gone, at most a second before it is killed again
++    for(int i=0; i<50 && sys_find_pid("websrv.elf") == pid; i++) {
++      usleep(20000);
++    }
+   }
++  t_kill = sys_now_ms();
+ 
+   kernel_set_ucred_authid(-1, 0x4801000000000013L);
+ 
+-  if(!sceAppInstUtilInitialize()) {
++  err = sceAppInstUtilInitialize();
++  t_inst = sys_now_ms();
++  if(!err) {
+     install_launcher();
+   }
++  t_tile = sys_now_ms();
+ 
+-  sys_notify_address("Serving HTTP on", 8080);
++  snprintf(prefix, sizeof(prefix),
++	   "Startup %ld ms (user %ld, old copy %ld, installer %ld, tile %ld)\n"
++	   "Serving HTTP on", t_tile-t_start, t_user-t_start, t_kill-t_user,
++	   t_inst-t_kill, t_tile-t_inst);
++  sys_notify_address(prefix, 8080);
+ }
+ 
+ 

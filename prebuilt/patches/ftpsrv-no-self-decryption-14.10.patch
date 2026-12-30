@@ -1,0 +1,186 @@
+From d8069d6539a9b0d837f9d62cd9c83d0b3a61a97f Mon Sep 17 00:00:00 2001
+From: zefie <noreply>
+Date: Fri, 25 Dec 2026 14:15:37 -0500
+Subject: [PATCH] self: disable decryption on PS5 firmware 14.10 and above
+
+Reading decrypted SELF pages crashes the console on these firmwares.
+Transfer SELF files as is, report their real size, and refuse to turn
+the SELF transfer mode on.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ README.md           |  2 ++
+ src/cmd.c           |  5 +++++
+ src/self-linux.c    |  6 ++++++
+ src/self-orbis.c    |  6 ++++++
+ src/self-prospero.c | 25 +++++++++++++++++++++----
+ src/self.h          |  6 ++++++
+ src/srv.c           |  3 ++-
+ 7 files changed, 48 insertions(+), 5 deletions(-)
+
+diff --git a/README.md b/README.md
+index ac305d0..5df74d2 100644
+--- a/README.md
++++ b/README.md
+@@ -10,6 +10,8 @@ PS4 and PS5 (executed without prepending SITE). In particular:
+  - KILL - kill the FTP server.
+  - MTRW - remount /system and /system_ex with write permissions.
+  - SELF - toggle on-the-fly SELF to ELF decryption (enabled by default).
++   Not available on PS5 firmware 14.10 and above, where SELF files are always
++   transferred as is (still encrypted).
+ 
+ Note: the SELF command operates on induvidual connections so use e.g.,
+ ```console
+diff --git a/src/cmd.c b/src/cmd.c
+index ad4b7e4..981e62e 100644
+--- a/src/cmd.c
++++ b/src/cmd.c
+@@ -1160,6 +1160,11 @@ ftp_cmd_KILL(ftp_env_t *env, const char* arg) {
+  **/
+ int
+ ftp_cmd_SELF(ftp_env_t *env, const char* arg) {
++  if(!env->self2elf && !self_can_decrypt()) {
++    return ftp_active_printf(env, "550 SELF decryption is disabled on this "
++			     "firmware\r\n");
++  }
++
+   env->self2elf = !env->self2elf;
+ 
+   if(env->self2elf) {
+diff --git a/src/self-linux.c b/src/self-linux.c
+index 2e5cbd0..3aa6121 100644
+--- a/src/self-linux.c
++++ b/src/self-linux.c
+@@ -21,6 +21,12 @@ along with this program; see the file COPYING. If not, see
+ #include "self.h"
+ 
+ 
++int
++self_can_decrypt(void) {
++  return 1;
++}
++
++
+ void*
+ self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
+   errno = ENOSYS;
+diff --git a/src/self-orbis.c b/src/self-orbis.c
+index 6d3cde6..06034ff 100644
+--- a/src/self-orbis.c
++++ b/src/self-orbis.c
+@@ -25,6 +25,12 @@ along with this program; see the file COPYING. If not, see
+ #define MAP_SELF 0x80000
+ 
+ 
++int
++self_can_decrypt(void) {
++  return 1;
++}
++
++
+ void*
+ self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
+   return mmap(0, phdr->p_filesz, PROT_READ,
+diff --git a/src/self-prospero.c b/src/self-prospero.c
+index 89c89c2..07f09ed 100644
+--- a/src/self-prospero.c
++++ b/src/self-prospero.c
+@@ -33,6 +33,12 @@ along with this program; see the file COPYING. If not, see
+ #define SUPERPAGE_SIZE 0x200000
+ 
+ 
++/**
++ * Reading decrypted SELF pages crashes the console from this firmware and up.
++ **/
++#define FW_VERSION_NO_DECRYPT 0x14100000
++
++
+ /**
+  *
+  **/
+@@ -73,11 +79,22 @@ mmap_self(void *addr, size_t len, int prot, int flags, int fd, off_t offset) {
+ }
+ 
+ 
++int
++self_can_decrypt(void) {
++  return kernel_get_fw_version() < FW_VERSION_NO_DECRYPT;
++}
++
++
+ void*
+ self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
+   off_t offset = ind << 32;
+   uint64_t aligned_vaddr;
+ 
++  if(!self_can_decrypt()) {
++    errno = ENOSYS;
++    return MAP_FAILED;
++  }
++
+   if(kernel_get_fw_version() >= 0x9000000) {
+     // for example, for this segment:
+     // Index  Type     VirtAddr     FileSize   MemSize    Align
+@@ -100,6 +117,10 @@ self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
+  **/
+ static void __attribute__((constructor))
+ self_prospero_constructor(void) {
++  if(!self_can_decrypt()) {
++    return;
++  }
++
+   switch(kernel_get_fw_version() >> 16) {
+   case 0x100:
+   case 0x101:
+@@ -226,10 +247,6 @@ self_prospero_constructor(void) {
+     break;
+ 
+   case 0x1400:
+-  case 0x1410:
+-  case 0x1420:
+-  case 0x1422:
+-  case 0x1423:
+     KERNEL_ADDRESS_PAGER_TABLE = KERNEL_ADDRESS_DATA_BASE + 0xE13E00;
+     break;
+ 
+diff --git a/src/self.h b/src/self.h
+index a4d322f..5e9e2e3 100644
+--- a/src/self.h
++++ b/src/self.h
+@@ -83,6 +83,12 @@ typedef struct self_exinfo {
+ } self_exinfo_t;
+ 
+ 
++/**
++ * Check if it is safe to decrypt SELF files on this system.
++ **/
++int self_can_decrypt(void);
++
++
+ /**
+  *
+  **/
+diff --git a/src/srv.c b/src/srv.c
+index e90ff69..cde8050 100644
+--- a/src/srv.c
++++ b/src/srv.c
+@@ -32,6 +32,7 @@ along with this program; see the file COPYING. If not, see
+ #include "io.h"
+ #include "log.h"
+ #include "notify.h"
++#include "self.h"
+ 
+ 
+ /**
+@@ -224,7 +225,7 @@ ftp_thread(void *args) {
+ 
+   env.type        = 'I';
+   env.data_offset = 0;
+-  env.self2elf    = 1;
++  env.self2elf    = self_can_decrypt();
+ 
+   strcpy(env.cwd, "/");
+   memset(env.rename_path, 0, sizeof(env.rename_path));
+-- 
+2.47.3
+
