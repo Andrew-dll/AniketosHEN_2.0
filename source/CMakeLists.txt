@@ -17,9 +17,11 @@ set(ANIKETOSHEN_THIRD_PARTY_DIR "${ANIKETOSHEN_ROOT}/third_party" CACHE PATH
 	"Third-party dependency source directory")
 set(ANIKETOSHEN_COMMON_DIR "${PROJECT_ROOT}/common")
 set(ANIKETOSHEN_PS5_STUB_DIR "${PROJECT_ROOT}/platform/ps5/stubs")
-set(ANIKETOSHEN_KSTUFF_ELF "${ANIKETOSHEN_ROOT}/.cache/dependencies/kstuff.elf"
-	CACHE FILEPATH "Path to the kstuff ELF embedded by the bootstrapper")
-set(ANIKETOSHEN_SERVICE_ELF_DIR "${ANIKETOSHEN_ROOT}/.cache/dependencies"
+set(ANIKETOSHEN_KSTUFF_ELF "${ANIKETOSHEN_ROOT}/prebuilt/kstuff.elf"
+	CACHE FILEPATH "Path to the embedded kstuff ELF for firmware up to 13.60")
+set(ANIKETOSHEN_KSTUFF_14XX_ELF "${ANIKETOSHEN_ROOT}/prebuilt/kstuff-14xx.elf"
+	CACHE FILEPATH "Path to the embedded kstuff ELF for firmware 14.00 to 14.42")
+set(ANIKETOSHEN_SERVICE_ELF_DIR "${ANIKETOSHEN_ROOT}/prebuilt"
 	CACHE PATH "Directory holding the service ELFs embedded by the bootstrapper")
 include(AniketosOptions)
 set(ANIKETOSHEN_GENERATED_INCLUDE_DIR "${CMAKE_BINARY_DIR}/generated/include")

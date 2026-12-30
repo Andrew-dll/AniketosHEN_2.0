@@ -27,6 +27,8 @@ extern uint8_t aniketos_elfldr_start[];
 extern const unsigned int aniketos_elfldr_size;
 extern uint8_t kstuff_start[];
 extern const unsigned int kstuff_size;
+extern uint8_t kstuff_14xx_start[];
+extern const unsigned int kstuff_14xx_size;
 
 int sceKernelGetProcessName(int pid, char *name);
 
@@ -130,9 +132,13 @@ static bool launch_kstuff(uint32_t firmware_version, bool autoload,
     return false;
   }
 
+  // The two built-in files are not interchangeable and neither checks the
+  // firmware. A kstuff.elf in the data folder is for 13.60 and below too.
+  const bool fw_14xx = firmware_version >= 0x14000000;
   uint8_t *override_elf = NULL;
   size_t override_size = 0;
-  if (user_override && if_exists(ANIKETOS_DIST_DATA_ROOT "/kstuff.elf")) {
+  if (!fw_14xx && user_override &&
+      if_exists(ANIKETOS_DIST_DATA_ROOT "/kstuff.elf")) {
     override_elf = aniketos_payload_read_file(
         ANIKETOS_DIST_DATA_ROOT "/kstuff.elf", &override_size);
     if (!override_elf) {
@@ -142,8 +148,10 @@ static bool launch_kstuff(uint32_t firmware_version, bool autoload,
   }
 
   bootstrap_step("kstuff load (%s)", override_elf ? "kstuff.elf" : "built-in");
-  const uint8_t *elf = override_elf ? override_elf : kstuff_start;
-  const size_t size = override_elf ? override_size : (size_t)kstuff_size;
+  const uint8_t *builtin = fw_14xx ? kstuff_14xx_start : kstuff_start;
+  const size_t builtin_size = fw_14xx ? kstuff_14xx_size : kstuff_size;
+  const uint8_t *elf = override_elf ? override_elf : builtin;
+  const size_t size = override_elf ? override_size : builtin_size;
   const bool sent = launch_blob(elf, size, "kstuff.elf");
   free(override_elf);
   if (!sent) {

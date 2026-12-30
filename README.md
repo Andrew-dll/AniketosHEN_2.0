@@ -64,7 +64,7 @@
 | Console | Firmware |
 | --- | --- |
 | PS5 | 13.60 (preferred and personally tested) |
-| PS5 | 14.00 to 14.42 (kstuff disabled; 14.23-14.42 offsets not console-tested) |
+| PS5 | 14.00 to 14.42 (14.23-14.42 offsets not console-tested) |
 | PS5 | Other firmware with a kernel exploit |
 
 **Preferred firmware: 13.60.** The maintainer owns a 13.60 console and tested AniketosHEN on it.
@@ -381,7 +381,7 @@ Runtime data lives under `/data/AniketosHEN_2.0/`; temporary sockets, ready mark
 
 ### Build steps
 
-Place the pinned embedded dependency ELFs (`kstuff.elf`, `ftpsrv.elf`, `gdbsrv.elf`, `klogsrv.elf`, `rpcsrv.elf`, `shsrv.elf` and `websrv.elf`) in `.cache/dependencies/`, then configure and build `source/` with CMake and Ninja against the PS5 Payload SDK. The build generates the i18n catalogs, compiles the libraries, daemon, util, bootstrapper, unpacker and ShellUI, and writes `build/bin/AniketosHEN.elf`.
+The embedded service and kstuff ELFs are in [`prebuilt/`](prebuilt/README.md). To build, configure and build `source/` with CMake and Ninja against the PS5 Payload SDK. The build generates the i18n catalogs, compiles the libraries, daemon, util, bootstrapper, unpacker and ShellUI, and writes `build/bin/AniketosHEN.elf`.
 
 ## Something went wrong?
 
